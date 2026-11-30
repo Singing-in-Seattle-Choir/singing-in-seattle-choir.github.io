@@ -35,6 +35,7 @@ defaults:
       nav: events
 
 exclude:
+  - bin
   - README.md
   - Gemfile
   - Gemfile.lock

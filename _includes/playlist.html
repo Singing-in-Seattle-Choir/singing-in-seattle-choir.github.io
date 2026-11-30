@@ -1,0 +1,18 @@
+{%- comment -%} A YouTube playlist player; with a song list next to it when
+the playlist is in _data/playlists.json (see bin/update-playlists). {%- endcomment -%}
+{%- assign songs = site.data.playlists[include.list] -%}
+{%- capture frame -%}
+<iframe src="https://www.youtube-nocookie.com/embed/videoseries?list={{ include.list }}&amp;enablejsapi=1" title="{{ include.title | escape }} — {{ t.video_playlist }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+{%- endcapture -%}
+{%- if songs %}
+        <div class="playlist" data-list="{{ include.list }}">
+          {{ frame }}
+          <div class="songs"><ol aria-label="{{ t.songs }}" tabindex="0">
+            {%- for song in songs %}
+            <li><a href="https://www.youtube.com/watch?v={{ song.id }}&amp;list={{ include.list }}" target="_blank" rel="noopener" data-id="{{ song.id }}"><span class="name">{{ song.title | escape }}</span><span class="time">{{ song.time }}</span></a></li>
+            {%- endfor %}
+          </ol></div>
+        </div>
+{%- else %}
+        {{ frame }}
+{%- endif -%}

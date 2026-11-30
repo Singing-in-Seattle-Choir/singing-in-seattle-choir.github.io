@@ -51,13 +51,16 @@ layout: page
       <h2 class="big" id="video">{{ t.video }}</h2>
       <div class="videos">
         {%- for list in e.playlists %}
-        <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list={{ list }}" title="{{ e.title | escape }} — {{ t.video_playlist }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        {% include playlist.html list=list title=e.title %}
         {%- endfor %}
         {%- for id in e.youtube %}
         <iframe src="https://www.youtube-nocookie.com/embed/{{ id }}" title="{{ e.title | escape }} — {{ t.video_n }} {{ forloop.index }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         {%- endfor %}
       </div>
     </section>
+    {%- if e.playlists %}
+{% include playlist-script.html %}
+    {%- endif %}
     {%- endif %}
 
     {%- if e.photos %}

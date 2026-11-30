@@ -1,0 +1,37 @@
+#!/usr/bin/python3
+"""Refresh _data/playlists.json: the songs of every YouTube playlist used in _events/.
+
+Needs yt-dlp. Run it after changing a playlist on YouTube or adding one to
+an event, then commit the result.
+"""
+import json
+import re
+import subprocess
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent
+result = {}
+for event in sorted((root / "_events").glob("*.md")):
+    for ids in re.findall(r"^playlists:\s*\[([^\]]*)\]", event.read_text(), re.M):
+        for pid in re.findall(r"[\w-]+", ids):
+            out = subprocess.run(
+                ["yt-dlp", "--flat-playlist", "-J", "--",
+                 f"https://www.youtube.com/playlist?list={pid}"],
+                check=True, stdout=subprocess.PIPE).stdout
+            songs = []
+            for v in json.loads(out)["entries"]:
+                if not v.get("duration"):  # private or deleted
+                    continue
+                minutes, seconds = divmod(int(v["duration"]), 60)
+                songs.append({
+                    "id": v["id"],
+                    "title": re.sub(r"\s*\|\s*Singing in Seattle\s*$", "", v["title"]),
+                    "time": f"{minutes}:{seconds:02}",
+                })
+            if not songs:
+                raise SystemExit(f"{event.name}: no videos in playlist {pid}")
+            result[pid] = songs
+            print(f"{event.name}: {len(songs)} songs")
+
+(root / "_data/playlists.json").write_text(
+    json.dumps(result, ensure_ascii=False, indent=2) + "\n")

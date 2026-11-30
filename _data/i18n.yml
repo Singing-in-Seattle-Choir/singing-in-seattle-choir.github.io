@@ -46,6 +46,7 @@ en:
   videos_on_youtube: Videos on YouTube
   video: Video
   video_playlist: video playlist
+  songs: Songs
   video_n: video
   photos: Photos
   events_eyebrow: Events
@@ -101,6 +102,7 @@ ru:
   videos_on_youtube: Видео на YouTube
   video: Видео
   video_playlist: плейлист
+  songs: Песни
   video_n: видео
   photos: Фото
   events_eyebrow: Выступления

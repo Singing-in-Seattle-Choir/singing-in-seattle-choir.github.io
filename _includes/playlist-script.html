@@ -1,0 +1,43 @@
+<script>
+// Songs play in the player next to the list; without JS they open on YouTube.
+document.querySelectorAll('.playlist').forEach(function (box) {
+  var origin = 'https://www.youtube-nocookie.com';
+  var frame = box.querySelector('iframe');
+  var links = Array.from(box.querySelectorAll('.songs a'));
+  function mark(id) {
+    links.forEach(function (a) {
+      if (a.dataset.id === id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  // Ask the player to report what it plays, to keep the list in step with it.
+  function watch() {
+    frame.addEventListener('load', function () {
+      frame.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}', origin);
+    });
+  }
+  watch();
+  window.addEventListener('message', function (e) {
+    if (e.origin !== origin || e.source !== frame.contentWindow) return;
+    try {
+      var info = JSON.parse(e.data).info;
+      if (info && info.videoData && info.videoData.video_id) mark(info.videoData.video_id);
+    } catch (err) {}
+  });
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      // A new iframe, as changing src would add a step to the Back button.
+      var next = frame.cloneNode();
+      next.removeAttribute('loading');
+      next.src = origin + '/embed/' + a.dataset.id + '?list=' + box.dataset.list + '&enablejsapi=1&autoplay=1';
+      frame.replaceWith(next);
+      frame = next;
+      watch();
+      mark(a.dataset.id);
+      frame.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  });
+});
+</script>

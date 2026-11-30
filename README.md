@@ -44,6 +44,11 @@ Optional longer text for the event page (Markdown). Without it, the page
 shows the summary.
 ```
 
+The songs listed next to a playlist's player come from `_data/playlists.json`.
+After changing a playlist on YouTube, or adding one to an event, run
+`bin/update-playlists` (needs `yt-dlp`) and commit the result. A playlist
+missing from that file is shown as just a player.
+
 ## Russian version
 
 Every page has a Russian twin under `/ru/` (`/ru/about.html`,
