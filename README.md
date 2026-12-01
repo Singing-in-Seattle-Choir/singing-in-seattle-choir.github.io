@@ -49,6 +49,30 @@ After changing a playlist on YouTube, or adding one to an event, run
 `bin/update-playlists` (needs `yt-dlp`) and commit the result. A playlist
 missing from that file is shown as just a player.
 
+## Karaoke sign-up
+
+`karaoke.html` (and `ru/karaoke.html`) lets guests pick a song from a list and
+join a queue; one sign-up per phone every 5 minutes. It is not in the menu:
+share the link or a QR code at the event. The host opens the page with
+`?host` (e.g. `/ru/karaoke.html?host`), logs in with the host password, and
+can mark songs as sung, reorder or remove entries, add singers by hand and
+clear the queue for a new evening.
+
+The data lives in the "Choir Karaoke" Google Sheet: songs come from column C
+of one tab, and sign-ups are written to the tab "Karaoke queue". The sheet is
+served by the Apps Script in `apps-script/karaoke.gs`. To set it up:
+
+1. In the sheet: Extensions → Apps Script, replace the code with
+   `apps-script/karaoke.gs`, and save. To take songs from another tab, change
+   `SONGS_SHEET_GID` (the `gid=` number in that tab's URL).
+2. Project Settings → Script properties → add `ADMIN_PASSWORD`.
+3. Deploy → New deployment → Web app; Execute as: Me; Who has access:
+   Anyone. Allow the permissions it asks for.
+4. Put the `/exec` URL it shows into `karaoke_api` in `_config.yml`.
+
+After changing the script, use Deploy → Manage deployments → edit → New
+version, so the URL stays the same.
+
 ## Russian version
 
 Every page has a Russian twin under `/ru/` (`/ru/about.html`,

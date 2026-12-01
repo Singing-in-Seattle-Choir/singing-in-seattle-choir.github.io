@@ -1,0 +1,386 @@
+{%- comment -%}
+  Karaoke sign-up: the song list, the queue, and the host's controls (open the
+  page with ?host). Data lives in the "Choir Karaoke" Google Sheet, behind the
+  Apps Script web app in apps-script/karaoke.gs; its URL is karaoke_api in
+  _config.yml.
+{%- endcomment -%}
+{%- if page.lang == "ru" -%}
+{%- capture k_strings -%}{
+  "name": "Ваше имя", "name_ph": "Как вас объявить", "save_name": "Сначала напишите ваше имя.",
+  "queue": "Очередь", "queue_empty": "Пока никто не записался. Будьте первыми!",
+  "songs": "Песни", "search": "Поиск песни", "no_songs": "Ничего не нашлось.",
+  "sing": "Спеть", "confirm": "Записаться", "cancel": "Отмена",
+  "you": "вы", "now": "Сейчас поёт", "next": "Следующий",
+  "ok": "Готово! «{song}» — вы №{n} в очереди.",
+  "taken": "Эту песню только что выбрал кто-то другой.",
+  "cooldown": "С одного телефона — одна песня в {m} мин. Следующая запись через {t}.",
+  "wait": "Следующая запись через {t}",
+  "unknown_song": "Этой песни уже нет в списке.", "busy": "Сервер занят, попробуйте ещё раз.",
+  "error": "Не получилось связаться с сервером. Проверьте интернет и попробуйте ещё раз.",
+  "not_set_up": "Запись на караоке ещё не настроена.",
+  "updated": "Обновлено",
+  "host": "Ведущий", "password": "Пароль ведущего", "login": "Войти", "wrong_password": "Неверный пароль.",
+  "logout": "Выйти", "done": "Спето", "remove": "Убрать", "up": "Выше", "down": "Ниже", "video": "Видео",
+  "sung": "Уже спели", "restore": "Вернуть в список", "add": "Записать вручную", "add_name": "Имя певца",
+  "reset": "Новый вечер: очистить очередь", "reset_confirm": "Точно очистить очередь и список спетого? Нажмите ещё раз.",
+  "not_found": "Эта запись уже изменилась.", "bad_request": "Что-то пошло не так."
+}{%- endcapture -%}
+{%- else -%}
+{%- capture k_strings -%}{
+  "name": "Your name", "name_ph": "How should we call you up?", "save_name": "Please enter your name first.",
+  "queue": "Queue", "queue_empty": "No one has signed up yet. Be the first!",
+  "songs": "Songs", "search": "Find a song", "no_songs": "No songs found.",
+  "sing": "Sing", "confirm": "Sign me up", "cancel": "Cancel",
+  "you": "you", "now": "Singing now", "next": "Next",
+  "ok": "Done! “{song}” — you are #{n} in the queue.",
+  "taken": "Someone else has just picked this song.",
+  "cooldown": "One song per phone every {m} min. You can sign up again in {t}.",
+  "wait": "Next sign-up in {t}",
+  "unknown_song": "This song is no longer on the list.", "busy": "The server is busy, please try again.",
+  "error": "Could not reach the server. Check your connection and try again.",
+  "not_set_up": "Karaoke sign-up is not set up yet.",
+  "updated": "Updated",
+  "host": "Host", "password": "Host password", "login": "Log in", "wrong_password": "Wrong password.",
+  "logout": "Log out", "done": "Sung", "remove": "Remove", "up": "Up", "down": "Down", "video": "Video",
+  "sung": "Already sung", "restore": "Back to the list", "add": "Add a singer", "add_name": "Singer’s name",
+  "reset": "New evening: clear the queue", "reset_confirm": "Really clear the queue and the sung list? Press again.",
+  "not_found": "This entry has already changed.", "bad_request": "Something went wrong."
+}{%- endcapture -%}
+{%- endif %}
+    <div class="karaoke" id="karaoke" data-api="{{ site.karaoke_api }}" data-strings="{{ k_strings | strip_newlines | escape }}">
+      <p class="k-msg" role="status" aria-live="polite" hidden></p>
+
+      <label class="k-name">
+        <span class="eyebrow" data-t="name"></span>
+        <input type="text" id="k-name" maxlength="40" autocomplete="name" enterkeyhint="done">
+      </label>
+      <p class="k-wait" hidden></p>
+
+      <div class="k-cols">
+        <section class="k-box" aria-labelledby="k-queue-h">
+          <h2 id="k-queue-h"><span data-t="queue"></span> <span class="k-count" id="k-queue-n"></span></h2>
+          <ol class="k-queue" id="k-queue"></ol>
+          <p class="k-empty" id="k-queue-empty" data-t="queue_empty" hidden></p>
+        </section>
+
+        <section class="k-box" aria-labelledby="k-songs-h">
+          <h2 id="k-songs-h"><span data-t="songs"></span> <span class="k-count" id="k-songs-n"></span></h2>
+          <input type="search" id="k-search" class="k-search">
+          <ul class="k-songs" id="k-songs"></ul>
+          <p class="k-empty" id="k-songs-empty" data-t="no_songs" hidden></p>
+        </section>
+      </div>
+
+      <section class="k-box k-host" id="k-host" hidden>
+        <h2 data-t="host"></h2>
+        <form class="k-login" id="k-login">
+          <input type="password" id="k-pass" autocomplete="current-password">
+          <button class="btn btn-gold" type="submit" data-t="login"></button>
+        </form>
+        <div id="k-tools" hidden>
+          <form class="k-add" id="k-add">
+            <input type="text" id="k-add-name" maxlength="40">
+            <select id="k-add-song"></select>
+            <button class="btn btn-gold" type="submit" data-t="add"></button>
+          </form>
+          <h3 data-t="sung"></h3>
+          <ul class="k-done" id="k-done"></ul>
+          <div class="k-host-actions">
+            <button class="btn btn-outline" type="button" id="k-reset" data-t="reset"></button>
+            <button class="btn btn-outline" type="button" id="k-logout" data-t="logout"></button>
+          </div>
+        </div>
+      </section>
+
+      <p class="k-updated" id="k-updated"></p>
+    </div>
+
+<style>
+  .karaoke { margin-top: 36px; display: flex; flex-direction: column; gap: 22px; }
+  .karaoke [hidden] { display: none !important; }
+  .karaoke button { font: inherit; cursor: pointer; }
+  .karaoke input, .karaoke select { font: inherit; font-size: 17px; color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; width: 100%; }
+  .karaoke input:focus, .karaoke select:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .k-name { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
+  .k-msg { margin: 0; padding: 14px 18px; border-radius: 10px; background: var(--paper); color: var(--on-paper); text-shadow: none; font-weight: 500; }
+  .k-msg.err { background: #8E2A2A; color: #fff; }
+  .k-wait { margin: 0; color: var(--gold); font-weight: 600; }
+  .k-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .k-box { background: var(--card); border-radius: 10px; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; text-shadow: none; }
+  .k-box h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.1; }
+  .k-box h3 { margin: 10px 0 0; font-size: 17px; }
+  .k-count { font-family: Inter, system-ui, sans-serif; font-size: 16px; color: var(--muted); }
+  .k-queue, .k-songs, .k-done { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .k-queue { counter-reset: q; }
+  .k-queue li, .k-songs li, .k-done li { border-top: 1px solid var(--divider); padding: 11px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .k-queue li:first-child, .k-songs li:first-child, .k-done li:first-child { border-top: 0; }
+  .k-queue li::before { counter-increment: q; content: counter(q); flex: 0 0 34px; height: 34px; border-radius: 999px;
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--gold); }
+  .k-queue li:first-child::before { background: var(--fill); color: var(--on-fill); border-color: var(--fill); }
+  .k-queue li.mine { background: color-mix(in srgb, var(--gold) 12%, transparent); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
+  .k-item { flex: 1 1 200px; min-width: 0; }
+  .k-item b { display: block; font-weight: 600; }
+  .k-item span { color: var(--muted); font-size: 15px; }
+  .k-tag { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  .k-songs .k-item { font-size: 16px; }
+  .k-sm { border: 1.5px solid var(--gold); color: var(--gold); background: transparent; border-radius: 999px; padding: 7px 16px; font-weight: 600; font-size: 15px; white-space: nowrap; text-decoration: none; }
+  .k-sm.solid { background: var(--fill); color: var(--on-fill); border-color: var(--fill); }
+  .k-sm:disabled { opacity: .45; cursor: default; }
+  .k-sm.quiet { border-color: var(--border); color: var(--muted); }
+  .k-confirm, .k-tools { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; padding-left: 46px; }
+  .k-confirm { padding-left: 0; }
+  .k-empty, .k-updated { margin: 0; color: var(--muted); font-size: 15px; }
+  .k-updated { font-size: 13px; }
+  .k-login, .k-add { display: flex; gap: 10px; flex-wrap: wrap; }
+  .k-login input, .k-add input, .k-add select { flex: 1 1 200px; width: auto; }
+  .k-host-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .k-host .btn { border: 0; }
+  .k-host .btn-outline { border: 1.5px solid var(--text); background: transparent; }
+  .k-songs { max-height: 72vh; overflow-y: auto; padding-right: 6px; }
+  @media (max-width: 820px) {
+    .k-songs { max-height: none; overflow: visible; padding-right: 0; }
+    .k-tools { padding-left: 0; }
+    .k-cols { grid-template-columns: minmax(0, 1fr); }
+    .k-box { padding: 18px 16px; }
+  }
+</style>
+
+<script>
+(function () {
+  var root = document.getElementById("karaoke");
+  var API = root.dataset.api;
+  var T = JSON.parse(root.dataset.strings);
+  var $ = function (id) { return document.getElementById(id); };
+  var store = {
+    get: function (k) { try { return localStorage.getItem("karaoke." + k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem("karaoke." + k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem("karaoke." + k); } catch (e) {} }
+  };
+  function fmt(s, v) { return s.replace(/\{(\w+)\}/g, function (_, k) { return v[k]; }); }
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === "text") e.textContent = attrs[k];
+      else if (k === "class") e.className = attrs[k];
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+
+  document.querySelectorAll("#karaoke [data-t]").forEach(function (e) { e.textContent = T[e.dataset.t]; });
+  $("k-name").placeholder = T.name_ph;
+  $("k-search").placeholder = T.search;
+  $("k-search").setAttribute("aria-label", T.search);
+  $("k-pass").placeholder = T.password;
+  $("k-pass").setAttribute("aria-label", T.password);
+  $("k-add-name").placeholder = T.add_name;
+
+  // A random id for this browser: the server allows one sign-up per id per cooldown.
+  var device = store.get("device");
+  if (!device) {
+    device = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : String(Date.now()) + Math.random().toString(36).slice(2);
+    store.set("device", device);
+  }
+  var mine = JSON.parse(store.get("mine") || "[]");
+  var nameInput = $("k-name");
+  nameInput.value = store.get("name") || "";
+  nameInput.addEventListener("input", function () { store.set("name", nameInput.value.trim()); });
+
+  var state = null, open = null, busy = false, password = store.get("host") || "";
+  var isHost = /[?&]host\b/.test(location.search) || !!password;
+
+  function msg(text, err) {
+    var m = root.querySelector(".k-msg");
+    m.textContent = text || "";
+    m.hidden = !text;
+    m.classList.toggle("err", !!err);
+    if (text) m.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  // ---- cooldown ----
+  var waitUntil = Number(store.get("wait") || 0);
+  function left() { return Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000)); }
+  function mmss(s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function tick() {
+    var s = left(), w = root.querySelector(".k-wait");
+    w.hidden = !s;
+    if (s) w.textContent = fmt(T.wait, { t: mmss(s) });
+    root.querySelectorAll(".k-songs .k-sing").forEach(function (b) { b.disabled = !!s; });
+  }
+  setInterval(tick, 1000);
+
+  // ---- server ----
+  function get() {
+    return fetch(API, { cache: "no-store" }).then(function (r) { return r.json(); });
+  }
+  function post(body) {
+    // text/plain keeps this a "simple" request, which Apps Script accepts cross-origin.
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  function refresh() {
+    if (busy) return Promise.resolve();
+    return get().then(function (s) { state = s; render(); }, function () {});
+  }
+
+  // ---- rendering ----
+  function render() {
+    if (!state) return;
+    var q = $("k-queue"), songs = $("k-songs");
+    q.textContent = "";
+    state.queue.forEach(function (item, i) {
+      var me = mine.indexOf(item.id) >= 0;
+      var info = el("div", { class: "k-item" }, [
+        i < 2 ? el("span", { class: "k-tag", text: i === 0 ? T.now : T.next }) : null,
+        el("b", { text: item.song }),
+        el("span", { text: item.name + (me ? " (" + T.you + ")" : "") })
+      ]);
+      var row = el("li", { class: me ? "mine" : "" }, [info]), li = row;
+      if (password) {
+        var tools = el("div", { class: "k-tools" });
+        li.appendChild(tools);
+        li = tools;
+        if (item.link) li.appendChild(el("a", { class: "k-sm quiet", href: item.link, target: "_blank", rel: "noopener", text: "▶ " + T.video }));
+        li.appendChild(el("button", { class: "k-sm solid", type: "button", text: "✓ " + T.done, onclick: function () { host("done", item.id); } }));
+        li.appendChild(el("button", { class: "k-sm quiet", type: "button", text: "↑", title: T.up, "aria-label": T.up, onclick: function () { host("up", item.id); } }));
+        li.appendChild(el("button", { class: "k-sm quiet", type: "button", text: "↓", title: T.down, "aria-label": T.down, onclick: function () { host("down", item.id); } }));
+        li.appendChild(el("button", { class: "k-sm quiet", type: "button", text: "✕ " + T.remove, onclick: function () { host("remove", item.id); } }));
+      }
+      q.appendChild(row);
+    });
+    $("k-queue-n").textContent = state.queue.length ? "(" + state.queue.length + ")" : "";
+    $("k-queue-empty").hidden = !!state.queue.length;
+
+    var filter = $("k-search").value.trim().toLowerCase();
+    var list = state.songs.filter(function (s) { return !filter || s.toLowerCase().indexOf(filter) >= 0; });
+    songs.textContent = "";
+    if (open && state.songs.indexOf(open) < 0) open = null;
+    list.forEach(function (title) {
+      var li = el("li", {}, [
+        el("div", { class: "k-item", text: title }),
+        el("button", { class: "k-sm k-sing", type: "button", text: T.sing, onclick: function () { pick(title); } })
+      ]);
+      if (open === title) {
+        li.appendChild(el("div", { class: "k-confirm" }, [
+          el("button", { class: "k-sm solid", type: "button", text: T.confirm, onclick: function () { signup(title); } }),
+          el("button", { class: "k-sm quiet", type: "button", text: T.cancel, onclick: function () { open = null; render(); } })
+        ]));
+      }
+      songs.appendChild(li);
+    });
+    $("k-songs-n").textContent = "(" + state.songs.length + ")";
+    $("k-songs-empty").hidden = !!list.length;
+
+    if (password) {
+      var done = $("k-done");
+      done.textContent = "";
+      state.done.forEach(function (item) {
+        done.appendChild(el("li", {}, [
+          el("div", { class: "k-item" }, [el("b", { text: item.song }), el("span", { text: item.name })]),
+          el("button", { class: "k-sm quiet", type: "button", text: T.restore, onclick: function () { host("restore", item.id); } })
+        ]));
+      });
+      var sel = $("k-add-song"), keep = sel.value;
+      sel.textContent = "";
+      state.songs.forEach(function (s) { sel.appendChild(el("option", { value: s, text: s })); });
+      if (state.songs.indexOf(keep) >= 0) sel.value = keep;
+    }
+    $("k-updated").textContent = T.updated + " " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    tick();
+  }
+
+  // ---- singer ----
+  function pick(title) {
+    if (!nameInput.value.trim()) { msg(T.save_name, true); nameInput.focus(); return; }
+    if (left()) return;
+    open = open === title ? null : title;
+    render();
+  }
+  function signup(title) {
+    var name = nameInput.value.trim();
+    if (!name) { msg(T.save_name, true); nameInput.focus(); return; }
+    busy = true;
+    msg("");
+    post({ action: "signup", song: title, name: name, device: device }).then(function (r) {
+      busy = false;
+      open = null;
+      if (r.state) state = r.state;
+      if (r.ok) {
+        mine.push(r.id);
+        mine = mine.slice(-20);
+        store.set("mine", JSON.stringify(mine));
+        waitUntil = Date.now() + state.cooldown * 1000;
+        store.set("wait", waitUntil);
+        var n = 0;
+        state.queue.forEach(function (it, i) { if (it.id === r.id) n = i + 1; });
+        msg(fmt(T.ok, { song: title, n: n }));
+      } else if (r.error === "cooldown") {
+        waitUntil = Date.now() + r.wait * 1000;
+        store.set("wait", waitUntil);
+        msg(fmt(T.cooldown, { m: Math.round(state.cooldown / 60), t: mmss(r.wait) }), true);
+      } else {
+        msg(T[r.error] || T.bad_request, true);
+      }
+      render();
+    }, function () { busy = false; msg(T.error, true); });
+  }
+
+  // ---- host ----
+  var resetArmed = false;
+  function host(action, id, extra) {
+    busy = true;
+    var body = { action: action, id: id, password: password };
+    for (var k in extra || {}) body[k] = extra[k];
+    return post(body).then(function (r) {
+      busy = false;
+      if (r.state) state = r.state;
+      if (r.error === "wrong_password") { logout(); msg(T.wrong_password, true); }
+      else if (r.error) msg(T[r.error] || T.bad_request, true);
+      render();
+      return r;
+    }, function () { busy = false; msg(T.error, true); });
+  }
+  function showHost() {
+    $("k-host").hidden = !isHost;
+    $("k-login").hidden = !!password;
+    $("k-tools").hidden = !password;
+  }
+  function logout() { password = ""; store.del("host"); showHost(); render(); }
+  $("k-login").addEventListener("submit", function (e) {
+    e.preventDefault();
+    password = $("k-pass").value;
+    host("login").then(function (r) {
+      if (r && r.ok) { store.set("host", password); $("k-pass").value = ""; msg(""); showHost(); render(); }
+    });
+  });
+  $("k-logout").addEventListener("click", logout);
+  $("k-add").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("k-add-name").value.trim(), song = $("k-add-song").value;
+    if (!name || !song) return;
+    host("add", null, { name: name, song: song }).then(function (r) { if (r && r.ok) $("k-add-name").value = ""; });
+  });
+  $("k-reset").addEventListener("click", function () {
+    var b = $("k-reset");
+    if (!resetArmed) {
+      resetArmed = true; b.textContent = T.reset_confirm;
+      setTimeout(function () { resetArmed = false; b.textContent = T.reset; }, 5000);
+      return;
+    }
+    resetArmed = false; b.textContent = T.reset;
+    host("reset");
+  });
+
+  $("k-search").addEventListener("input", render);
+
+  if (!API) { msg(T.not_set_up, true); return; }
+  showHost();
+  refresh().then(function () { if (!state) msg(T.error, true); });
+  setInterval(function () { if (!document.hidden) refresh(); }, 8000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+})();
+</script>

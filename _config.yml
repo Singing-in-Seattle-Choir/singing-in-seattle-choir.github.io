@@ -18,6 +18,10 @@ collections:
 # Off while the albums are being tidied up; set to true to show them again.
 show_albums: true
 
+# Karaoke sign-up (karaoke.html): the /exec URL of the Apps Script web app in
+# apps-script/karaoke.gs. Empty = the page says sign-up is not set up yet.
+karaoke_api: ""
+
 # Pages are in English unless they live under ru/ (see _data/i18n.yml).
 defaults:
   - scope:
@@ -36,6 +40,7 @@ defaults:
 
 exclude:
   - bin
+  - apps-script
   - README.md
   - Gemfile
   - Gemfile.lock
