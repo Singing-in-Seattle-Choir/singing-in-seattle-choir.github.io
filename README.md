@@ -56,9 +56,11 @@ queue. A guest must enter a name; one phone can sign up for one song every 5
 minutes; a song that has been sung stays off the list until the host starts a
 new evening. Guests see the list and the queue only during the sign-up hours
 the host sets; at other times they see a notice. The page is not in the menu:
-share the link or a QR code at the event.
+share the link or a QR code at the event. For now it is a test version at a
+hidden address (`permalink` in its front matter, `noindex` keeps it out of
+search engines); remove both to publish it as `/karaoke.html`.
 
-The host opens `/ru/karaoke.html?host`, signs in with Google, and can set the
+The host opens the Russian page with `?host` at the end of the address, signs in with Google, and can set the
 sign-up hours, mark songs as sung, reorder or remove entries, add singers by
 hand and clear everything for a new evening.
 
