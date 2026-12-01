@@ -1,0 +1,74 @@
+// Firestore security rules for the karaoke sign-up page (karaoke.html).
+// Paste into Firebase console → Firestore Database → Rules → Publish.
+//
+// karaoke/settings   { opensAt, closesAt }      sign-up hours, set by the host
+// signups/{songId}   { song, name, createdAt, status: "queued" | "done", order? }
+//                    The id is derived from the song title, so a song can be
+//                    taken only once until the host clears the evening.
+// devices/{uid}      { last }                   time of this phone's last sign-up
+//
+// Guests are signed in anonymously (one uid per browser); hosts sign in with Google.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Google accounts that may manage the queue and the sign-up hours.
+    function isHost() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['istadn@gmail.com'];
+    }
+
+    function settings() {
+      return get(/databases/$(database)/documents/karaoke/settings).data;
+    }
+
+    function isOpen() {
+      return exists(/databases/$(database)/documents/karaoke/settings)
+        && request.time >= settings().opensAt
+        && request.time < settings().closesAt;
+    }
+
+    function isText(v, max) {
+      return v is string && v.size() <= max && v.matches('(?s).*\\S.*');
+    }
+
+    match /karaoke/settings {
+      allow read: if true;
+      allow write: if isHost();
+    }
+
+    match /signups/{songId} {
+      allow read: if isHost() || isOpen();
+      allow create: if isHost() || (isOpen() && isGuestSignup());
+      allow update, delete: if isHost();
+
+      // A guest adds one song, and in the same write stamps their phone's
+      // devices/{uid} with the current time (allowed once per 5 minutes).
+      function isGuestSignup() {
+        let d = request.resource.data;
+        return request.auth != null
+          && d.keys().hasOnly(['song', 'name', 'createdAt', 'status'])
+          && isText(d.song, 200)
+          && isText(d.name, 40)
+          && d.createdAt == request.time
+          && d.status == 'queued'
+          && getAfter(/databases/$(database)/documents/devices/$(request.auth.uid)).data.last == request.time;
+      }
+    }
+
+    match /devices/{uid} {
+      allow read, delete: if isHost();
+      allow create: if isOwnStamp(uid);
+      allow update: if isOwnStamp(uid)
+        && request.time > resource.data.last + duration.value(5, 'm');
+
+      function isOwnStamp(uid) {
+        return request.auth != null && request.auth.uid == uid && isOpen()
+          && request.resource.data.keys().hasOnly(['last'])
+          && request.resource.data.last == request.time;
+      }
+    }
+  }
+}

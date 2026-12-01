@@ -51,27 +51,31 @@ missing from that file is shown as just a player.
 
 ## Karaoke sign-up
 
-`karaoke.html` (and `ru/karaoke.html`) lets guests pick a song from a list and
-join a queue; one sign-up per phone every 5 minutes. It is not in the menu:
-share the link or a QR code at the event. The host opens the page with
-`?host` (e.g. `/ru/karaoke.html?host`), logs in with the host password, and
-can mark songs as sung, reorder or remove entries, add singers by hand and
-clear the queue for a new evening.
+`karaoke.html` (and `ru/karaoke.html`) lets guests pick a song and join a
+queue. A guest must enter a name; one phone can sign up for one song every 5
+minutes; a song that has been sung stays off the list until the host starts a
+new evening. Guests see the list and the queue only during the sign-up hours
+the host sets; at other times they see a notice. The page is not in the menu:
+share the link or a QR code at the event.
 
-The data lives in the "Choir Karaoke" Google Sheet: songs come from column C
-of one tab, and sign-ups are written to the tab "Karaoke queue". The sheet is
-served by the Apps Script in `apps-script/karaoke.gs`. To set it up:
+The host opens `/ru/karaoke.html?host`, signs in with Google, and can set the
+sign-up hours, mark songs as sung, reorder or remove entries, add singers by
+hand and clear everything for a new evening.
 
-1. In the sheet: Extensions → Apps Script, replace the code with
-   `apps-script/karaoke.gs`, and save. To take songs from another tab, change
-   `SONGS_SHEET_GID` (the `gid=` number in that tab's URL).
-2. Project Settings → Script properties → add `ADMIN_PASSWORD`.
-3. Deploy → New deployment → Web app; Execute as: Me; Who has access:
-   Anyone. Allow the permissions it asks for.
-4. Put the `/exec` URL it shows into `karaoke_api` in `_config.yml`.
+Songs are read from column C of the "Choir Karaoke" Google Sheet
+(`karaoke.songs_csv` in `_config.yml`; the sheet must be viewable by anyone
+with the link). The queue lives in Firebase (Firestore), and the limits above
+are enforced by `firebase/firestore.rules`. To set it up:
 
-After changing the script, use Deploy → Manage deployments → edit → New
-version, so the URL stays the same.
+1. Create a project at https://console.firebase.google.com (Analytics not needed).
+2. Build → Authentication → Get started; enable **Anonymous** and **Google**.
+   Settings → Authorized domains: add `singinginseattle.org`.
+3. Build → Firestore Database → Create database (production mode, a US
+   region). Rules tab: paste `firebase/firestore.rules` and Publish. Hosts are
+   the e-mail addresses listed in `isHost()` there.
+4. Project settings → Your apps → Web app (`</>`); copy the config values
+   (`apiKey`, `authDomain`, `projectId`, `appId`) into `karaoke.firebase` in
+   `_config.yml`. These values are public by design; the rules protect the data.
 
 ## Russian version
 
