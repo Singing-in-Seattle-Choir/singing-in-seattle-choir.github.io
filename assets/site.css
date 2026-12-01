@@ -36,6 +36,8 @@ body {
 }
 /* No halo on anything with its own solid background. */
 .btn, .menu .panel, .event, .date, .box, .card, .rehearse, .subtabs a, .tile, .step .n { text-shadow: none; }
+/* Pages with a fixed theme (theme: in front matter) have no theme switch. */
+[data-fixed-theme] .theme-toggle { display: none; }
 a { color: var(--gold); }
 a:hover { color: var(--gold-hi); }
 img { display: block; max-width: 100%; }
