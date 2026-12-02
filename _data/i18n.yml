@@ -38,6 +38,7 @@ en:
   past_events: Past events
   next_up: Next up
   get_tickets: Get tickets
+  karaoke_signup: Karaoke sign-up
   event_on_facebook: Event on Facebook
   upcoming_event: Upcoming event
   past_event: Past event
@@ -94,6 +95,7 @@ ru:
   past_events: Прошедшие выступления
   next_up: Ближайшее
   get_tickets: Купить билеты
+  karaoke_signup: Запись на караоке
   event_on_facebook: Событие в Facebook
   upcoming_event: Предстоящее выступление
   past_event: Прошедшее выступление

@@ -33,6 +33,7 @@ facebook: https://www.facebook.com/events/...   # optional
 # poster_alt: ...               # default "Poster for <title>"
 # map: https://maps.app.goo.gl/...   # default: Google Maps search for venue
 # photo: assets/events/...webp  # thumbnail in "Past events"; default: poster
+# karaoke: true                # "Karaoke sign-up" button while upcoming
 # playlists: [PLAYLIST_ID, ...] # YouTube playlists: embedded + a button
 # youtube: [VIDEO_ID, ...]      # single YouTube videos, embedded
 # photos: [assets/events/....webp, ...]   # gallery on the event page
@@ -56,7 +57,8 @@ queue. A guest must enter a name; one phone can sign up for one song every 5
 minutes; a song that has been sung stays off the list until the host starts a
 new evening. Guests see the list and the queue only during the sign-up hours
 the host sets; at other times they see a notice. The page is not in the menu:
-share the link or a QR code at the event.
+share the link or a QR code at the event, and set `karaoke: true` on the
+event so its page links here.
 
 The host opens the page with `?host` at the end of the address, signs in
 with Google, and can set the sign-up hours, mark songs as sung, reorder or

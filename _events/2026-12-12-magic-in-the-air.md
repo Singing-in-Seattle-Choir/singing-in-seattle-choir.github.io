@@ -8,4 +8,5 @@ summary: A festive winter concert of sparkling harmonies and seasonal cheer, fol
 summary_ru: "Праздничный зимний концерт: искрящаяся гармония живых голосов и новогоднего настроения, а после — тёплая дружеская вечеринка с угощением и караоке."
 tickets: https://www.zeffy.com/en-US/ticketing/magic-in-the-air-winter-concert
 facebook: https://www.facebook.com/events/1629950865188744/
+karaoke: true
 ---
