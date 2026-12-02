@@ -1,17 +1,31 @@
 # Marks each event as upcoming or past, once per build.
 #
-# An event is upcoming through its date (in the site timezone) and becomes
-# past the next day. Templates use `event.upcoming`, so the Events page, the
-# home page, event pages and build-state.txt always agree.
+# An event becomes past half an hour after it starts (the start is the first time
+# in its `time` field, in the site timezone), or the next day if it has no
+# time. Templates use `event.upcoming`, so the Events page, the home page,
+# event pages and build-state.txt always agree. `event.past_at` lets
+# _includes/events-script.html catch the pages up between builds.
 module ChoirEvents
   class Upcoming < Jekyll::Generator
     priority :highest
 
     def generate(site)
-      today = site.time.to_date
+      now = site.time
       site.collections["events"].docs.each do |doc|
-        doc.data["upcoming"] = doc.date.to_date >= today
+        past_at = Upcoming.past_at(doc)
+        doc.data["upcoming"] = now < past_at
+        doc.data["past_at"] = past_at.iso8601
       end
+    end
+
+    # Jekyll sets ENV["TZ"] from the site timezone, so Time.local is local
+    # Seattle time.
+    def self.past_at(doc)
+      d = doc.date
+      start = ChoirI18n.to_24h(doc.data["time"].to_s)[/\d{1,2}:\d{2}/]
+      return Time.local(d.year, d.month, d.day) + 86_400 unless start
+      h, m = start.split(":").map(&:to_i)
+      Time.local(d.year, d.month, d.day, h, m) + 1800
     end
   end
 

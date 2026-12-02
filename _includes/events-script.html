@@ -1,0 +1,40 @@
+<script>
+// The site is rebuilt a few times a day, but an event becomes past an hour
+// after it starts (see _plugins/events.rb). Between builds, catch the page up
+// in the browser, and again right when the next event becomes past.
+//   [data-past-at]  an upcoming event (home block, Events card, event page)
+//   [data-next]     shown on the first upcoming event only
+//   [data-none]     shown when no upcoming event is left
+//   [data-past]     text to put in place once the event is past
+//   [data-tickets]  removed once the event is past
+(function () {
+  function update() {
+    var now = Date.now(), soonest = Infinity, left = 0;
+    document.querySelectorAll('[data-past-at]').forEach(function (el) {
+      var at = Date.parse(el.dataset.pastAt);
+      if (now < at) {
+        soonest = Math.min(soonest, at);
+        var badge = el.matches('[data-next]') ? el : el.querySelector('[data-next]');
+        if (badge) badge.hidden = left > 0;
+        left++;
+        return;
+      }
+      if (el.matches('.event-page')) {
+        // The event's own page stays; it just becomes a past event.
+        el.querySelectorAll('[data-past]').forEach(function (p) { p.textContent = p.dataset.past; });
+        el.querySelectorAll('[data-tickets]').forEach(function (a) {
+          var box = a.parentNode;
+          a.remove();
+          if (!box.children.length) box.remove();
+        });
+      } else {
+        el.remove();
+      }
+    });
+    document.querySelectorAll('[data-none]').forEach(function (el) { el.hidden = left > 0; });
+    // setTimeout can't wait longer than about 24 days.
+    if (soonest !== Infinity) setTimeout(update, Math.min(soonest - now + 1000, 864e6));
+  }
+  update();
+})();
+</script>

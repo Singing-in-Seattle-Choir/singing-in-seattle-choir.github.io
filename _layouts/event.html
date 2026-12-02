@@ -10,10 +10,10 @@ layout: page
 {%- capture poster_alt -%}{%- if custom_alt -%}{{ custom_alt }}{%- else -%}{{ t.poster_for }} {{ e.title }}{%- endif -%}{%- endcapture -%}
     <a class="back" href="{{ lp | append: '/events.html' | relative_url }}"><svg class="i"><use href="#i-back"/></svg>{{ t.all_events }}</a>
 
-    <article class="event-page">
+    <article class="event-page"{% if e.upcoming %} data-past-at="{{ e.past_at }}"{% endif %}>
       <img class="poster" src="{{ e.poster | prepend: '/' | relative_url }}" alt="{{ poster_alt | escape }}">
       <div class="info">
-        <span class="eyebrow">{% if e.upcoming %}{{ t.upcoming_event }}{% else %}{{ t.past_event }}{% endif %}</span>
+        <span class="eyebrow"{% if e.upcoming %} data-past="{{ t.past_event }}"{% endif %}>{% if e.upcoming %}{{ t.upcoming_event }}{% else %}{{ t.past_event }}{% endif %}</span>
         <h1>{{ e.title }}</h1>
         <div class="head">
           {% include event-date.html event=e %}
@@ -33,7 +33,7 @@ layout: page
         </div>
         {%- if show_tickets or e.facebook or albums or e.playlists %}
         <div class="actions">
-          {% if show_tickets %}<a class="btn btn-cream" href="{{ e.tickets }}" target="_blank" rel="noopener">{{ e | loc: "tickets_label", page.lang | default: t.get_tickets }}</a>{% endif %}
+          {% if show_tickets %}<a class="btn btn-cream" data-tickets href="{{ e.tickets }}" target="_blank" rel="noopener">{{ e | loc: "tickets_label", page.lang | default: t.get_tickets }}</a>{% endif %}
           {%- for album in albums %}
           <a class="btn btn-cream" href="{{ album.url }}" target="_blank" rel="noopener"><svg class="i"><use href="#i-photo"/></svg>{{ album | loc: "title", page.lang | default: t.photo_album }}</a>
           {%- endfor %}
@@ -75,3 +75,6 @@ layout: page
     {%- endif %}
 
     {% include rehearse.html %}
+    {%- if e.upcoming %}
+{% include events-script.html %}
+    {%- endif %}

@@ -1,13 +1,17 @@
 {%- include lang.html -%}
+{%- comment -%}
+Every upcoming event is here, all but the first hidden, so that
+events-script.html can show the next one as soon as one becomes past,
+without waiting for a rebuild.
+{%- endcomment -%}
 {%- assign upcoming = site.events | where: "upcoming", true -%}
-{%- assign e = upcoming.first -%}
 {%- assign events_url = lp | append: '/events.html' | relative_url -%}
-{%- if e %}
-      <article class="event" aria-labelledby="event-title">
+{%- for e in upcoming %}
+      <article class="event" aria-labelledby="event-title-{{ forloop.index }}" data-past-at="{{ e.past_at }}" data-next{% unless forloop.first %} hidden{% endunless %}>
         <span class="label">{{ t.next_performance }}</span>
         <div class="head">
           {% include event-date.html event=e %}
-          <h2 id="event-title"><a class="title" href="{{ e.url | prepend: lp | relative_url }}">{{ e.title }}<span class="visually-hidden"> — {{ e.date | ldate: t.date_no_year, page.lang }}</span></a></h2>
+          <h2 id="event-title-{{ forloop.index }}"><a class="title" href="{{ e.url | prepend: lp | relative_url }}">{{ e.title }}<span class="visually-hidden"> — {{ e.date | ldate: t.date_no_year, page.lang }}</span></a></h2>
         </div>
         <div class="meta">
           <span><svg class="i"><use href="#i-clock"/></svg>{{ e | loc: "time", page.lang }}</span>
@@ -19,13 +23,15 @@
           <a class="link" href="{{ events_url }}">{{ t.all_events }}</a>
         </div>
       </article>
-{%- else %}
-      <article class="event" aria-labelledby="event-title">
+{%- endfor %}
+      <article class="event" aria-labelledby="event-title-none" data-none{% if upcoming.size > 0 %} hidden{% endif %}>
         <span class="label">{{ t.performances }}</span>
-        <h2 id="event-title">{{ t.no_next_title }}</h2>
+        <h2 id="event-title-none">{{ t.no_next_title }}</h2>
         <p>{{ t.no_next_text }}</p>
         <div class="actions">
           <a class="btn btn-cream" href="{{ events_url }}">{{ t.past_events }}</a>
         </div>
       </article>
+{%- if upcoming.size > 0 %}
+{% include events-script.html %}
 {%- endif %}

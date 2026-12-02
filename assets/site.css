@@ -113,6 +113,7 @@ footer a { display: flex; align-items: center; gap: 8px; }
 
 svg.i { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
 
 /* tablet & phone */
 @media (max-width: 1000px) {

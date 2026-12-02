@@ -16,10 +16,12 @@
         {% include event-card.html event=event next=forloop.first %}
         {%- endfor %}
       </div>
-      {%- else %}
-      <p class="lead">{{ t.no_upcoming }}</p>
       {%- endif %}
+      <p class="lead" data-none{% if upcoming.size > 0 %} hidden{% endif %}>{{ t.no_upcoming }}</p>
     </section>
+    {%- if upcoming.size > 0 %}
+{% include events-script.html %}
+    {%- endif %}
 
     {%- if past.size > 0 %}
     <section class="section" aria-labelledby="past" style="gap: 18px">

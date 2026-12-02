@@ -1,9 +1,9 @@
 {%- include lang.html -%}
 {%- assign e = include.event -%}
 {%- assign url = e.url | prepend: lp | relative_url -%}
-<article class="card">
+<article class="card" data-past-at="{{ e.past_at }}">
           <a href="{{ url }}" tabindex="-1" aria-hidden="true"><img class="poster" src="{{ e.poster | prepend: '/' | relative_url }}" alt="" style="object-position: {{ e.poster_position | default: 'center' }}" loading="lazy"></a>
-          {% if include.next %}<span class="badge">{{ t.next_up }}</span>{% endif %}
+          <span class="badge" data-next{% unless include.next %} hidden{% endunless %}>{{ t.next_up }}</span>
           <div class="head">
             {% include event-date.html event=e %}
             <h3><a class="title" href="{{ url }}">{{ e.title }}<span class="visually-hidden"> — {{ e.date | ldate: t.date_long, page.lang }}</span></a></h3>

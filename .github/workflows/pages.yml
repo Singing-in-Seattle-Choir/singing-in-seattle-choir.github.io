@@ -4,11 +4,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Events become "past" the day after their date. Rebuild every night and
-  # deploy only if the list of upcoming events changed (see build-state.txt).
-  # 09:30 UTC is 1:30 or 2:30 AM in Seattle.
+  # An event becomes past half an hour after it starts (see _plugins/events.rb);
+  # _includes/events-script.html hides it in the browser right then, and a scheduled
+  # rebuild catches the HTML up, deploying only if the list of upcoming events
+  # changed (see build-state.txt). GitHub fires schedules hours late and
+  # sometimes drops them, hence several a day. 08:17 UTC is 0:17 or 1:17 AM
+  # in Seattle.
   schedule:
-    - cron: "30 9 * * *"
+    - cron: "17 8,12,16,20 * * *"
 
 permissions:
   contents: read
