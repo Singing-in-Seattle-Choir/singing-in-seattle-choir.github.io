@@ -68,7 +68,7 @@ nav.main a[aria-current="page"] { color: var(--gold); border-bottom-color: var(-
 
 /* home: photo and next performance side by side, info boxes below.
    The event comes last in the markup, so phones show it after the boxes. */
-.home { position: relative; margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 390px auto; gap: 22px; }
+.home { position: relative; margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(390px, auto) auto; gap: 22px; }
 .home .photo { grid-column: 1 / span 2; grid-row: 1; }
 .home .event { grid-column: 3; grid-row: 1; }
 .home .boxes { grid-column: 1 / -1; grid-row: 2; }
