@@ -105,6 +105,19 @@ allows one new song per phone every 5 minutes. To stop new songs, set
 still answers anyone who calls it directly; to close it for real, archive
 its deployment (Deploy → Manage deployments).
 
+To play songs from the host's Linux laptop without relying on the venue's
+Wi-Fi (needs `mpv` and `yt-dlp`):
+
+1. Before the evening, set `karaoke.add_song_open: false` in `_config.yml`
+   so guests can no longer add songs, and run `bin/karaoke-download`: it
+   saves every song in the sheet to `~/Videos/karaoke` (`--dir` to change).
+   Run it again after new songs are added; it fetches only what is new.
+2. Once, run `bin/karaoke-play --install`: it makes the browser hand
+   `karaoke:` links to mpv.
+3. On the host page tick "Play songs in mpv on this computer". Now ▶ next to
+   a song plays it full screen from the downloaded file (or from YouTube if
+   it is missing), in the same mpv window as the previous song.
+
 ## Russian version
 
 Every page has a Russian twin under `/ru/` (`/ru/about.html`,

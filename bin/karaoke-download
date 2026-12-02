@@ -1,0 +1,69 @@
+#!/usr/bin/python3
+"""Download every karaoke song to a local folder, for bin/karaoke-play.
+
+Reads the same Google Sheet tabs as the karaoke page (karaoke.songs_csv and
+karaoke.new_songs_csv in _config.yml) and downloads each YouTube link with
+yt-dlp. Files are named "<title> [<YouTube id>].<ext>"; karaoke-play finds
+them by the id. Running it again downloads only what is new.
+
+    bin/karaoke-download [--dir DIR]      (default: ~/Videos/karaoke)
+"""
+import argparse
+import csv
+import io
+import re
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent
+YT = re.compile(r"^(?:https?://)?(?:www\.|m\.|music\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})")
+
+ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+ap.add_argument("--dir", type=Path, default=Path.home() / "Videos" / "karaoke")
+args = ap.parse_args()
+
+# The karaoke: block of _config.yml is flat "key: value" lines; no YAML library needed.
+conf = {}
+block = re.search(r"^karaoke:\n((?:[ \t].*\n|\n)*)", (root / "_config.yml").read_text(), re.M)
+for k, v in re.findall(r"^\s+(\w+):\s*\"?([^\"#\s]*)", block.group(1), re.M):
+    conf.setdefault(k, v)
+
+
+def tab(url, title_col, link_col):
+    with urllib.request.urlopen(url, timeout=60) as r:
+        rows = list(csv.reader(io.StringIO(r.read().decode("utf-8"))))[1:]
+    t, l = ord(title_col) - 65, ord(link_col) - 65
+    return [(row[t].strip(), row[l].strip() if len(row) > l else "") for row in rows if len(row) > t and row[t].strip()]
+
+
+songs = tab(conf["songs_csv"], conf.get("song_column", "C"), conf.get("link_column", "E"))
+if conf.get("new_songs_csv"):
+    songs += tab(conf["new_songs_csv"], conf.get("new_song_column", "A"), conf.get("new_link_column", "C"))
+
+ids = {}
+for title, link in songs:
+    m = YT.match(link)
+    if m:
+        ids.setdefault(m.group(1), title)
+    else:
+        print(f"no YouTube link: {title}", file=sys.stderr)
+
+args.dir.mkdir(parents=True, exist_ok=True)
+print(f"{len(ids)} songs → {args.dir}")
+subprocess.run([
+    "yt-dlp", "--ignore-errors", "--no-playlist",
+    # Guests add links too: skip anything that is not song-sized.
+    "--match-filter", "duration < 900", "--max-filesize", "500M",
+    "--download-archive", str(args.dir / ".downloaded"),
+    "-f", "bv*[height<=1080]+ba/b[height<=1080]/b",
+    "-o", str(args.dir / "%(title).150B [%(id)s].%(ext)s"),
+    "--", *(f"https://www.youtube.com/watch?v={i}" for i in ids)])
+
+have = {m.group(1) for f in args.dir.iterdir() if (m := re.search(r"\[([A-Za-z0-9_-]{11})\]\.\w+$", f.name))}
+missing = [t for i, t in ids.items() if i not in have]
+for t in missing:
+    print(f"NOT DOWNLOADED: {t}", file=sys.stderr)
+print(f"{len(ids) - len(missing)} of {len(ids)} songs are in {args.dir}")
+sys.exit(1 if missing else 0)

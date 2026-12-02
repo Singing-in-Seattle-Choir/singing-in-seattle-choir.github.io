@@ -29,6 +29,12 @@
   "bad_hours": "Конец должен быть позже начала.",
   "status_open": "Сейчас запись открыта.", "status_closed": "Сейчас запись закрыта — гости видят только объявление.",
   "done": "Спето", "remove": "Убрать", "up": "Выше", "down": "Ниже", "video": "Видео",
+  "mpv": "Запускать песни в mpv на этом компьютере (bin/karaoke-play)",
+  "setup": "Как настроить mpv на этом компьютере", "setup_lead": "Один раз, в терминале, в папке с клоном репозитория сайта (Linux).",
+  "setup_1": "Поставить mpv и yt-dlp:", "setup_1_alt": "В Debian и Ubuntu: sudo apt install mpv yt-dlp",
+  "setup_2": "Сделать так, чтобы браузер отдавал ссылки karaoke: в mpv:",
+  "setup_3": "Скачать песни (перед вечером; повторный запуск скачивает только новые):",
+  "copy": "Копировать", "copied": "Скопировано",
   "sung": "Уже спели", "sung_empty": "Пока ничего.", "undo": "Вернуть в очередь",
   "add": "Записать вручную", "add_name": "Имя певца", "add_song": "Начните вводить название песни",
   "pick_song": "Выберите песню из подсказок: такой свободной песни нет.",
@@ -67,6 +73,12 @@
   "bad_hours": "The closing time must be after the opening time.",
   "status_open": "Sign-up is open now.", "status_closed": "Sign-up is closed now — guests only see a notice.",
   "done": "Sung", "remove": "Remove", "up": "Up", "down": "Down", "video": "Video",
+  "mpv": "Play songs in mpv on this computer (bin/karaoke-play)",
+  "setup": "How to set up mpv on this computer", "setup_lead": "Once, in a terminal, in a clone of the website repository (Linux).",
+  "setup_1": "Install mpv and yt-dlp:", "setup_1_alt": "On Debian and Ubuntu: sudo apt install mpv yt-dlp",
+  "setup_2": "Make the browser hand karaoke: links to mpv:",
+  "setup_3": "Download the songs (before the evening; running it again fetches only new ones):",
+  "copy": "Copy", "copied": "Copied",
   "sung": "Already sung", "sung_empty": "Nothing yet.", "undo": "Back to the queue",
   "add": "Add a singer", "add_name": "Singer’s name", "add_song": "Start typing a song title",
   "pick_song": "Pick a song from the suggestions: there is no free song like that.",
@@ -138,6 +150,20 @@
         </div>
         <p class="k-empty" id="k-who"></p>
         <div id="k-tools" hidden>
+          <label class="k-check"><input type="checkbox" id="k-mpv"> <span data-t="mpv"></span></label>
+          <details class="k-setup">
+            <summary data-t="setup"></summary>
+            <p class="k-empty" data-t="setup_lead"></p>
+            <ol>
+              <li><span data-t="setup_1"></span>
+                <div class="k-cmd"><code>sudo dnf install mpv yt-dlp</code><button class="k-sm quiet k-copy" type="button" data-t="copy"></button></div>
+                <span class="k-empty" data-t="setup_1_alt"></span></li>
+              <li><span data-t="setup_2"></span>
+                <div class="k-cmd"><code>bin/karaoke-play --install</code><button class="k-sm quiet k-copy" type="button" data-t="copy"></button></div></li>
+              <li><span data-t="setup_3"></span>
+                <div class="k-cmd"><code>bin/karaoke-download</code><button class="k-sm quiet k-copy" type="button" data-t="copy"></button></div></li>
+            </ol>
+          </details>
           <h3 data-t="hours"></h3>
           <p class="k-state" id="k-state"></p>
           <form class="k-row" id="k-hours">
@@ -234,6 +260,15 @@
   .k-row input, .k-row select { flex: 1 1 200px; width: auto; }
   .k-row label { flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
   .k-row label input { flex: none; width: 100%; }
+  .k-check { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+  .karaoke .k-check input { width: 20px; height: 20px; padding: 0; flex: none; accent-color: var(--gold); }
+  .k-setup summary { cursor: pointer; font-size: 15px; color: var(--gold); font-weight: 600; }
+  .k-setup p { margin: 10px 0 0; }
+  .k-setup ol { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 14px; font-size: 15px; }
+  .k-setup li .k-empty { display: block; margin-top: 6px; font-size: 14px; }
+  .k-cmd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+  .k-cmd code { flex: 1 1 220px; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
   .k-s-msg { margin: 0; font-weight: 600; color: var(--gold); }
   .k-s-msg.err { color: #C0392B; }
   .k-s-done { display: flex; flex-direction: column; gap: 16px; }
@@ -321,6 +356,8 @@
     return rows;
   }
   const colIndex = (letter) => (letter ? String(letter).toUpperCase().charCodeAt(0) - 65 : -1);
+  // A YouTube link → its video id (same as normalizeYouTube_ in apps-script/add-song.gs).
+  const YT = /^(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
   // Song titles are matched without a leading "123 - " number, case and spacing.
   const songKey = (t) => t.replace(/^\s*\d+\s*-\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
   async function loadTab(url, titleCol, linkCol) {
@@ -606,6 +643,12 @@
       const taken = new Set(signups.map((s) => s.song));
       const free = songs.filter((s) => !taken.has(s.title)).map((s) => s.title);
       const links = Object.fromEntries(songs.map((s) => [s.title, s.link]));
+      const mpv = $("k-mpv").checked;
+      // With mpv on, ▶ opens karaoke:<YouTube id>, which bin/karaoke-play plays from a downloaded file.
+      const play = (link) => {
+        const id = mpv && link && (link.match(YT) || [])[1];
+        return id ? { href: "karaoke:" + id } : link ? { href: link, target: "_blank", rel: "noopener" } : null;
+      };
 
       const q = $("k-queue");
       q.textContent = "";
@@ -619,7 +662,7 @@
         if (isHost) {
           const prev = queue[i - 1], next = queue[i + 1];
           row.appendChild(el("div", { class: "k-tools" }, [
-            links[item.song] ? el("a", { class: "k-sm quiet", href: links[item.song], target: "_blank", rel: "noopener", text: "▶ " + T.video }) : null,
+            play(links[item.song]) ? el("a", { class: "k-sm quiet", ...play(links[item.song]), "data-k": "play:" + item.id, text: "▶ " + (mpv ? "mpv" : T.video) }) : null,
             el("button", { class: "k-sm solid", type: "button", "data-k": "done:" + item.id, text: "✓ " + T.done, onclick: () => act(() => fs.updateDoc(item.ref, { status: "done", doneAt: fs.serverTimestamp() })) }),
             prev ? el("button", { class: "k-sm quiet", type: "button", "data-k": "up:" + item.id, text: "↑", title: T.up, "aria-label": T.up, onclick: () => swap(item, prev) }) : null,
             next ? el("button", { class: "k-sm quiet", type: "button", "data-k": "down:" + item.id, text: "↓", title: T.down, "aria-label": T.down, onclick: () => swap(item, next) }) : null,
@@ -815,6 +858,16 @@
         }
       });
     });
+
+    root.querySelectorAll(".k-copy").forEach((b) => b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(b.previousElementSibling.textContent);
+        b.textContent = T.copied;
+        setTimeout(() => { b.textContent = T.copy; }, 2000);
+      } catch (e) { console.error(e); }
+    }));
+    $("k-mpv").checked = store.get("mpv") === "1";
+    $("k-mpv").addEventListener("change", () => { store.set("mpv", $("k-mpv").checked ? "1" : ""); render(); });
 
     showHost();
   }
