@@ -30,7 +30,7 @@ karaoke:
   new_song_column: A
   new_link_column: C
   # /exec URL of apps-script/add-song.gs. Empty = no "add a song" form.
-  add_song_api: ""
+  add_song_api: "https://script.google.com/macros/s/AKfycbyBclZPIJ95Sr_jSs6PVJu_aQxC7kYtuiH0j7VaHctv7nqfwhHIiuVIKxDXR88kaz2G/exec"
   cooldown_minutes: 5   # must match firebase/firestore.rules
   # Firebase web app config (Project settings → Your apps → Config).
   # Empty = the page says sign-up is not set up yet.
