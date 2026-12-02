@@ -94,6 +94,17 @@ this:
    "Browser key" to HTTP referrers `singinginseattle.org/*` and
    `singing-in-seattle-karaoke.firebaseapp.com/*`.
 
+Guests can also add a song that is missing: its title and a YouTube link
+go to the sheet's "Новые песни" tab (`karaoke.new_songs_csv`) and join the
+list right away. The page posts them to a small Apps Script web app,
+`apps-script/add-song.gs`, owned by the choir's Google account (its
+`/exec` URL is `karaoke.add_song_api`). One phone can add up to 10 songs a
+day, and everyone together up to 20 an hour; while sign-up is open, the page
+allows one new song per phone every 5 minutes. To stop new songs, set
+`karaoke.add_song_open: false`: this hides the form, but the web app
+still answers anyone who calls it directly; to close it for real, archive
+its deployment (Deploy → Manage deployments).
+
 ## Russian version
 
 Every page has a Russian twin under `/ru/` (`/ru/about.html`,
