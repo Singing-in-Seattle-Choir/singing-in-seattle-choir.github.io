@@ -24,6 +24,13 @@ karaoke:
   songs_csv: "https://docs.google.com/spreadsheets/d/16mpkUfu9xeHUYgWYOsXFWMwhjnhvx9TGWlUgR00k6b8/gviz/tq?tqx=out:csv&gid=1348366276"
   song_column: C        # song titles
   link_column: E        # karaoke video links, shown to the host
+  # Songs people add from the page go to the tab "Новые песни" (title in A,
+  # who added it in B, YouTube link in C) and join the list right away.
+  new_songs_csv: "https://docs.google.com/spreadsheets/d/16mpkUfu9xeHUYgWYOsXFWMwhjnhvx9TGWlUgR00k6b8/gviz/tq?tqx=out:csv&sheet=%D0%9D%D0%BE%D0%B2%D1%8B%D0%B5%20%D0%BF%D0%B5%D1%81%D0%BD%D0%B8"
+  new_song_column: A
+  new_link_column: C
+  # /exec URL of apps-script/add-song.gs. Empty = no "add a song" form.
+  add_song_api: ""
   cooldown_minutes: 5   # must match firebase/firestore.rules
   # Firebase web app config (Project settings → Your apps → Config).
   # Empty = the page says sign-up is not set up yet.
@@ -52,6 +59,7 @@ defaults:
 exclude:
   - bin
   - firebase
+  - apps-script
   - README.md
   - Gemfile
   - Gemfile.lock

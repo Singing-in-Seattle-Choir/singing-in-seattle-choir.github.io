@@ -31,7 +31,12 @@
   "sung": "Уже спели", "sung_empty": "Пока ничего.", "undo": "Вернуть в очередь",
   "add": "Записать вручную", "add_name": "Имя певца",
   "reset": "Новый вечер: очистить очередь", "reset_confirm": "Точно удалить очередь и список спетого? Нажмите ещё раз.",
-  "denied": "Нет прав на это действие."
+  "denied": "Нет прав на это действие.",
+  "suggest": "Добавить песню", "suggest_lead": "Нет нужной песни? Добавьте её в список — название и ссылку на караоке-версию на YouTube.",
+  "s_title": "Название и исполнитель", "s_title_ph": "Например: Кукушка — Кино", "s_link": "Ссылка на YouTube", "s_link_ph": "https://www.youtube.com/watch?v=…",
+  "s_add": "Добавить песню", "s_ok": "Спасибо! «{title}» теперь в списке песен.", "s_no_title": "Напишите название песни.",
+  "s_bad_link": "Нужна ссылка на видео на YouTube (youtube.com или youtu.be).", "s_exists": "Такая песня уже есть в списке.",
+  "s_too_many": "Слишком много песен подряд. Попробуйте позже.", "s_error": "Не получилось добавить песню. Попробуйте ещё раз."
 }{%- endcapture -%}
 {%- else -%}
 {%- capture k_strings -%}{
@@ -60,7 +65,12 @@
   "sung": "Already sung", "sung_empty": "Nothing yet.", "undo": "Back to the queue",
   "add": "Add a singer", "add_name": "Singer’s name",
   "reset": "New evening: clear the queue", "reset_confirm": "Really delete the queue and the sung list? Press again.",
-  "denied": "You are not allowed to do this."
+  "denied": "You are not allowed to do this.",
+  "suggest": "Add a song", "suggest_lead": "Can’t find your song? Add it to the list: its title and a link to a karaoke version on YouTube.",
+  "s_title": "Song and artist", "s_title_ph": "For example: Dancing Queen — ABBA", "s_link": "YouTube link", "s_link_ph": "https://www.youtube.com/watch?v=…",
+  "s_add": "Add the song", "s_ok": "Thank you! “{title}” is now on the song list.", "s_no_title": "Please enter the song title.",
+  "s_bad_link": "Please paste a link to a YouTube video (youtube.com or youtu.be).", "s_exists": "This song is already on the list.",
+  "s_too_many": "Too many songs in a row. Please try again later.", "s_error": "Could not add the song. Please try again."
 }{%- endcapture -%}
 {%- endif %}
     <div class="karaoke" id="karaoke" data-strings="{{ k_strings | strip_newlines | escape }}"
@@ -90,6 +100,17 @@
           </section>
         </div>
       </div>
+
+      <section class="k-box k-suggest" id="k-suggest" aria-labelledby="k-suggest-h" hidden>
+        <h2 id="k-suggest-h" data-t="suggest"></h2>
+        <p class="k-empty" data-t="suggest_lead"></p>
+        <form class="k-row" id="k-suggest-form">
+          <label><span data-t="s_title"></span><input type="text" id="k-s-title" maxlength="120" required></label>
+          <label><span data-t="s_link"></span><input type="url" id="k-s-link" inputmode="url" autocomplete="off" required></label>
+          <button class="btn btn-gold" type="submit" data-t="s_add"></button>
+        </form>
+        <p class="k-s-msg" id="k-s-msg" role="status" aria-live="polite" hidden></p>
+      </section>
 
       <section class="k-box k-host" id="k-host" hidden>
         <h2 data-t="host"></h2>
@@ -173,7 +194,9 @@
   .k-row input, .k-row select { flex: 1 1 200px; width: auto; }
   .k-row label { flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
   .k-row label input { flex: none; width: 100%; }
-  .k-host .btn { border: 0; }
+  .k-s-msg { margin: 0; font-weight: 600; color: var(--gold); }
+  .k-s-msg.err { color: #C0392B; }
+  .k-suggest .btn, .k-host .btn { border: 0; }
   .k-host .btn-outline { border: 1.5px solid var(--text); background: transparent; }
   .k-songs { max-height: 72vh; overflow-y: auto; padding-right: 6px; }
   @media (max-width: 820px) {
@@ -220,6 +243,8 @@
   $("k-search").placeholder = T.search;
   $("k-search").setAttribute("aria-label", T.search);
   $("k-add-name").placeholder = T.add_name;
+  $("k-s-title").placeholder = T.s_title_ph;
+  $("k-s-link").placeholder = T.s_link_ph;
 
   const isHostPage = /[?&]host\b/.test(location.search);
   const COOLDOWN = (C.cooldown_minutes || 5) * 60;
@@ -245,18 +270,27 @@
     return rows;
   }
   const colIndex = (letter) => (letter ? String(letter).toUpperCase().charCodeAt(0) - 65 : -1);
-  async function loadSongs() {
-    const r = await fetch(C.songs_csv, { cache: "no-store" });
+  // Song titles are matched without a leading "123 - " number, case and spacing.
+  const songKey = (t) => t.replace(/^\s*\d+\s*-\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
+  async function loadTab(url, titleCol, linkCol) {
+    const r = await fetch(url, { cache: "no-store" });
     if (!r.ok) throw new Error("songs " + r.status);
-    const rows = parseCSV(await r.text()).slice(1);
-    const s = colIndex(C.song_column || "C"), l = colIndex(C.link_column);
-    const out = [], seen = new Set();
-    for (const row of rows) {
-      const title = (row[s] || "").replace(/\s+/g, " ").trim();
-      if (!title || seen.has(title)) continue;
-      seen.add(title);
+    const s = colIndex(titleCol), l = colIndex(linkCol);
+    return parseCSV(await r.text()).slice(1).map((row) => {
       const link = l >= 0 ? (row[l] || "").trim() : "";
-      out.push({ title, link: /^https?:\/\//.test(link) ? link : null });
+      return { title: (row[s] || "").replace(/\s+/g, " ").trim(), link: /^https?:\/\//.test(link) ? link : null };
+    });
+  }
+  async function loadSongs() {
+    const main = await loadTab(C.songs_csv, C.song_column || "C", C.link_column);
+    // Songs people added ("Новые песни"); the list still works if this tab can't be read.
+    const extra = C.new_songs_csv ? await loadTab(C.new_songs_csv, C.new_song_column || "A", C.new_link_column).catch(() => []) : [];
+    const out = [], seen = new Set();
+    for (const s of [...main, ...extra]) {
+      const k = songKey(s.title);
+      if (!s.title || seen.has(k)) continue;
+      seen.add(k);
+      out.push(s);
     }
     return out;
   }
@@ -287,6 +321,43 @@
     $("k-search").addEventListener("input", render);
 
     loadSongs().then((s) => { songs = s; render(); }, (e) => { console.error(e); songsFailed = true; msg(T.songs_error, true); });
+    // Pick up songs other people add, every 2 minutes.
+    setInterval(() => { if (!document.hidden) loadSongs().then((s) => { songs = mergeLocal(s); render(); }, () => {}); }, 120000);
+    let added = [];
+    const mergeLocal = (list) => {
+      const keys = new Set(list.map((s) => songKey(s.title)));
+      return [...list, ...added.filter((s) => !keys.has(songKey(s.title)))];
+    };
+
+    // ---- "add a song" → the sheet's "Новые песни" tab ----
+    if (C.add_song_api) {
+      $("k-suggest").hidden = false;
+      let device = store.get("device");
+      if (!device) { device = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); store.set("device", device); }
+      $("k-suggest-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const out = $("k-s-msg"), btn = e.submitter || $("k-suggest-form").querySelector("button");
+        const say = (text, err) => { out.textContent = text; out.hidden = !text; out.classList.toggle("err", !!err); };
+        const title = $("k-s-title").value.trim(), link = $("k-s-link").value.trim();
+        if (!title) return say(T.s_no_title, true);
+        if (!/^(https?:\/\/)?((www|m|music)\.)?(youtube\.com|youtu\.be)\//i.test(link)) return say(T.s_bad_link, true);
+        if (songs.some((s) => songKey(s.title) === songKey(title))) return say(T.s_exists, true);
+        btn.disabled = true; say("");
+        try {
+          // text/plain keeps this a "simple" request, which Apps Script accepts from another site.
+          const r = await fetch(C.add_song_api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ title, link, name: store.get("name") || "", device }) }).then((x) => x.json());
+          if (r.ok) {
+            added.push({ title: r.title, link: r.link });
+            songs = mergeLocal(songs);
+            $("k-s-title").value = ""; $("k-s-link").value = "";
+            say(fmt(T.s_ok, { title: r.title }));
+            render();
+          } else say(T["s_" + r.error] || T.s_error, true);
+        } catch (err) { console.error(err); say(T.s_error, true); }
+        finally { btn.disabled = false; }
+      });
+    }
 
     // ---- sign-up hours (karaoke/settings) ----
     const ms = (t) => (t && t.toMillis ? t.toMillis() : null);
