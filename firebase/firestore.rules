@@ -18,7 +18,7 @@ service cloud.firestore {
     function isHost() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['istadn@gmail.com', 'singinginseattlechoir@gmail.com'];
+        && request.auth.token.email in ['istadn@gmail.com', 'singinginseattlechoir@gmail.com', 'kolyshkin@gmail.com'];
     }
 
     function settings() {
