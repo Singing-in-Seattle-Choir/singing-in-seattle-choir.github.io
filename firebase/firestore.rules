@@ -1,0 +1,88 @@
+// Firestore security rules for the karaoke sign-up page (karaoke.html).
+// Firebase project: singing-in-seattle-karaoke (owned by the choir's Google account).
+// Paste into Firebase console → Firestore Database → Rules → Publish.
+//
+// karaoke/settings   { opensAt, closesAt }      sign-up hours, set by the host
+// signups/{songId}   { song, name, createdAt, status: "queued" | "done", order?, uid? }
+//                    The id is the SHA-256 of the song title (lowercase hex),
+//                    so a song can be taken only once until the host clears
+//                    the evening. uid: the guest who signed up (none if
+//                    the host added the singer by hand).
+// devices/{uid}      { last, song }             time and song id of this phone's last sign-up
+// hosts/{email}      {}                         Google accounts that may manage the
+//                                               queue; added by hand in the console,
+//                                               nobody can read or write them here.
+//
+// Guests are signed in anonymously (one uid per browser); hosts sign in with Google.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Google accounts that may manage the queue and the sign-up hours:
+    // the ids of the documents in the hosts collection.
+    function isHost() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/hosts/$(request.auth.token.email));
+    }
+
+    function settings() {
+      return get(/databases/$(database)/documents/karaoke/settings).data;
+    }
+
+    function isOpen() {
+      return exists(/databases/$(database)/documents/karaoke/settings)
+        && request.time >= settings().opensAt
+        && request.time < settings().closesAt;
+    }
+
+    function isText(v, max) {
+      return v is string && v.size() <= max && v.matches('(?s).*\\S.*');
+    }
+
+    match /karaoke/settings {
+      allow read: if true;
+      allow write: if isHost();
+    }
+
+    match /signups/{songId} {
+      allow read: if isHost() || isOpen();
+      allow create: if isHost() || (isOpen() && isGuestSignup());
+      allow update, delete: if isHost();
+
+      // A guest adds one song, and in the same write stamps their phone's
+      // devices/{uid} with the current time and this song's id (allowed once
+      // per 5 minutes). The id in the stamp means one batch can't carry two songs.
+      function isGuestSignup() {
+        let d = request.resource.data;
+        let stamp = getAfter(/databases/$(database)/documents/devices/$(request.auth.uid)).data;
+        return request.auth != null
+          && d.keys().hasOnly(['song', 'name', 'createdAt', 'status', 'uid'])
+          && d.uid == request.auth.uid
+          && isText(d.song, 200)
+          && songId == hashing.sha256(d.song).toHexString().lower()
+          && isText(d.name, 40)
+          && d.createdAt == request.time
+          && d.status == 'queued'
+          && stamp.last == request.time
+          && stamp.song == songId;
+      }
+    }
+
+    match /devices/{uid} {
+      allow read, delete: if isHost();
+      allow create: if isOwnStamp(uid);
+      allow update: if isOwnStamp(uid)
+        && request.time > resource.data.last + duration.value(5, 'm');
+
+      function isOwnStamp(uid) {
+        return request.auth != null && request.auth.uid == uid && isOpen()
+          && request.resource.data.keys().hasOnly(['last', 'song'])
+          && request.resource.data.last == request.time
+          && request.resource.data.song is string
+          && request.resource.data.song.size() == 64;
+      }
+    }
+  }
+}

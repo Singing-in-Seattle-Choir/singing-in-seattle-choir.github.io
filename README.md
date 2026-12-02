@@ -49,6 +49,51 @@ After changing a playlist on YouTube, or adding one to an event, run
 `bin/update-playlists` (needs `yt-dlp`) and commit the result. A playlist
 missing from that file is shown as just a player.
 
+## Karaoke sign-up
+
+`karaoke.html` (and `ru/karaoke.html`) lets guests pick a song and join a
+queue. A guest must enter a name; one phone can sign up for one song every 5
+minutes; a song that has been sung stays off the list until the host starts a
+new evening. Guests see the list and the queue only during the sign-up hours
+the host sets; at other times they see a notice. The page is not in the menu:
+share the link or a QR code at the event.
+
+The host opens the page with `?host` at the end of the address, signs in
+with Google, and can set the sign-up hours, mark songs as sung, reorder or
+remove entries, add singers by hand and clear everything for a new evening.
+
+Songs are read from column C of the "Choir Karaoke" Google Sheet
+(`karaoke.songs_csv` in `_config.yml`; the sheet must be viewable by anyone
+with the link). The queue lives in Firebase project
+`singing-in-seattle-karaoke` (owned by the choir's Google account), and the
+limits above are enforced by `firebase/firestore.rules`. It was set up like
+this:
+
+1. Create a project at https://console.firebase.google.com (Analytics not needed).
+2. Build → Authentication → Get started; enable **Anonymous** and **Google**.
+   Settings → Authorized domains: add `singinginseattle.org`.
+3. Build → Firestore Database → Create database (production mode, a US
+   region). Publish the rules from `firebase/firestore.rules` with
+   `npx firebase-tools login` (as the choir's account), then
+   `npx firebase-tools deploy --only firestore:rules` (`firebase.json` and
+   `.firebaserc` point it at the file and the project).
+   Hosts: in the Data tab, start a collection `hosts` and add one document
+   per host, its id the host's Google e-mail address (no fields needed).
+4. Project settings → Your apps → Web app (`</>`); copy the config values
+   (`apiKey`, `authDomain`, `projectId`, `appId`) into `karaoke.firebase` in
+   `_config.yml`. These values are public by design; the rules protect the data.
+5. App Check, so that only this site's pages (not scripts) can use the
+   database. In Google Cloud console (project `singing-in-seattle-karaoke`)
+   → Security → Fraud Defense (reCAPTCHA): create a key, type Website,
+   domains `singinginseattle.org` and `localhost`, no checkbox challenge.
+   In Firebase, Build → App Check → Apps → the web app → Fraud Defense, paste
+   its site key; put the same key into `karaoke.recaptcha_key`. Publish the
+   site, check the page works, then App Check → APIs → Cloud Firestore →
+   Enforce. (reCAPTCHA Classic keys can no longer be registered there.)
+6. In Google Cloud console → APIs & Services → Credentials, restrict the
+   "Browser key" to HTTP referrers `singinginseattle.org/*` and
+   `singing-in-seattle-karaoke.firebaseapp.com/*`.
+
 ## Russian version
 
 Every page has a Russian twin under `/ru/` (`/ru/about.html`,

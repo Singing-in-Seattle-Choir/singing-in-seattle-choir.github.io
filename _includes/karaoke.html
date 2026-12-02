@@ -1,0 +1,655 @@
+{%- comment -%}
+  Karaoke sign-up: the song list, the queue, and the host's controls (open the
+  page with ?host). Songs come from site.karaoke.songs_csv (a Google Sheet);
+  the queue and the sign-up hours live in Firebase (firebase/firestore.rules).
+{%- endcomment -%}
+{%- assign k = site.karaoke -%}
+{%- if page.lang == "ru" -%}
+{%- capture k_strings -%}{
+  "name": "Ваше имя", "name_ph": "Как вас объявить", "need_name": "Сначала напишите ваше имя.",
+  "queue": "Очередь", "queue_empty": "Пока никто не записался. Будьте первыми!",
+  "songs": "Песни", "search": "Поиск песни", "no_songs": "Ничего не нашлось.",
+  "sing": "Спеть", "confirm": "Записаться", "cancel": "Отмена",
+  "you": "вы", "now": "Сейчас поёт", "next": "Следующий",
+  "mine": "«{song}» — вы №{n} в очереди", "mine_now": "«{song}» — ваша очередь петь!",
+  "can_pick": "Можно выбрать ещё одну песню.",
+  "taken": "Эту песню только что выбрал кто-то другой.",
+  "cooldown": "С одного телефона — одна песня в {m} мин. Попробуйте чуть позже.",
+  "wait": "Следующая запись через {t}",
+  "closed": "Запись на караоке сейчас закрыта.",
+  "opens": "Запись на караоке откроется {when}.",
+  "ended": "Запись на караоке закончилась. Спасибо всем, кто пел!",
+  "error": "Не получилось связаться с сервером. Проверьте интернет и попробуйте ещё раз.",
+  "songs_error": "Не удалось загрузить список песен. Обновите страницу.",
+  "not_set_up": "Запись на караоке ещё не настроена.",
+  "host": "Ведущий", "sign_in": "Войти через Google", "sign_out": "Выйти", "signed_in": "Вы вошли как {email}",
+  "not_host": "У этого аккаунта нет прав ведущего.",
+  "hours": "Время записи", "from": "Начало", "to": "Конец", "save": "Сохранить",
+  "open_now": "Открыть сейчас на 4 часа", "close_now": "Закрыть сейчас", "saved": "Время записи сохранено.",
+  "bad_hours": "Конец должен быть позже начала.",
+  "status_open": "Сейчас запись открыта.", "status_closed": "Сейчас запись закрыта — гости видят только объявление.",
+  "done": "Спето", "remove": "Убрать", "up": "Выше", "down": "Ниже", "video": "Видео",
+  "sung": "Уже спели", "sung_empty": "Пока ничего.", "undo": "Вернуть в очередь",
+  "add": "Записать вручную", "add_name": "Имя певца", "add_song": "Начните вводить название песни",
+  "pick_song": "Выберите песню из подсказок: такой свободной песни нет.",
+  "reset": "Новый вечер: очистить очередь", "reset_confirm": "Точно удалить очередь и список спетого? Нажмите ещё раз.",
+  "denied": "Нет прав на это действие."
+}{%- endcapture -%}
+{%- else -%}
+{%- capture k_strings -%}{
+  "name": "Your name", "name_ph": "How should we call you up?", "need_name": "Please enter your name first.",
+  "queue": "Queue", "queue_empty": "No one has signed up yet. Be the first!",
+  "songs": "Songs", "search": "Find a song", "no_songs": "No songs found.",
+  "sing": "Sing", "confirm": "Sign me up", "cancel": "Cancel",
+  "you": "you", "now": "Singing now", "next": "Next",
+  "mine": "“{song}” — you are #{n} in the queue", "mine_now": "“{song}” — it’s your turn to sing!",
+  "can_pick": "You can pick another song.",
+  "taken": "Someone else has just picked this song.",
+  "cooldown": "One song per phone every {m} min. Please try again a bit later.",
+  "wait": "Next sign-up in {t}",
+  "closed": "Karaoke sign-up is closed right now.",
+  "opens": "Karaoke sign-up opens {when}.",
+  "ended": "Karaoke sign-up is over. Thank you to everyone who sang!",
+  "error": "Could not reach the server. Check your connection and try again.",
+  "songs_error": "Could not load the song list. Please reload the page.",
+  "not_set_up": "Karaoke sign-up is not set up yet.",
+  "host": "Host", "sign_in": "Sign in with Google", "sign_out": "Sign out", "signed_in": "Signed in as {email}",
+  "not_host": "This account is not a host.",
+  "hours": "Sign-up hours", "from": "Opens", "to": "Closes", "save": "Save",
+  "open_now": "Open now for 4 hours", "close_now": "Close now", "saved": "Sign-up hours saved.",
+  "bad_hours": "The closing time must be after the opening time.",
+  "status_open": "Sign-up is open now.", "status_closed": "Sign-up is closed now — guests only see a notice.",
+  "done": "Sung", "remove": "Remove", "up": "Up", "down": "Down", "video": "Video",
+  "sung": "Already sung", "sung_empty": "Nothing yet.", "undo": "Back to the queue",
+  "add": "Add a singer", "add_name": "Singer’s name", "add_song": "Start typing a song title",
+  "pick_song": "Pick a song from the suggestions: there is no free song like that.",
+  "reset": "New evening: clear the queue", "reset_confirm": "Really delete the queue and the sung list? Press again.",
+  "denied": "You are not allowed to do this."
+}{%- endcapture -%}
+{%- endif %}
+    <div class="karaoke" id="karaoke" data-strings="{{ k_strings | strip_newlines | escape }}"
+      data-config="{{ k | jsonify | escape }}">
+      <p class="k-msg" role="status" aria-live="polite" hidden></p>
+      <p class="k-closed" id="k-closed" hidden></p>
+
+      <div id="k-open" hidden>
+        <!-- This phone's songs and when it can sign up again. Right after a sign-up
+             it takes the place of the name field and the song list. -->
+        <div class="k-bar" id="k-bar" hidden>
+          <div id="k-bar-mine" role="status" aria-live="polite"></div>
+          <div id="k-bar-wait"></div>
+          <div class="k-meter" id="k-bar-meter" aria-hidden="true"></div>
+        </div>
+        <label class="k-name">
+          <span class="eyebrow" data-t="name"></span>
+          <input type="text" id="k-name" maxlength="40" autocomplete="name" enterkeyhint="done">
+        </label>
+
+        <div class="k-cols">
+          <section class="k-box" aria-labelledby="k-queue-h">
+            <h2 id="k-queue-h"><span data-t="queue"></span> <span class="k-count" id="k-queue-n"></span></h2>
+            <ol class="k-queue" id="k-queue"></ol>
+            <p class="k-empty" id="k-queue-empty" data-t="queue_empty" hidden></p>
+          </section>
+
+          <section class="k-box" id="k-songs-box" aria-labelledby="k-songs-h">
+            <h2 id="k-songs-h"><span data-t="songs"></span> <span class="k-count" id="k-songs-n"></span></h2>
+            <input type="search" id="k-search" class="k-search">
+            <ul class="k-songs" id="k-songs"></ul>
+            <p class="k-empty" id="k-songs-empty" data-t="no_songs" hidden></p>
+          </section>
+        </div>
+      </div>
+
+      <section class="k-box k-host" id="k-host" hidden>
+        <h2 data-t="host"></h2>
+        <div class="k-row" id="k-signin" hidden>
+          <button class="btn btn-gold" type="button" id="k-signin-btn" data-t="sign_in"></button>
+        </div>
+        <p class="k-empty" id="k-who"></p>
+        <div id="k-tools" hidden>
+          <h3 data-t="hours"></h3>
+          <p class="k-state" id="k-state"></p>
+          <form class="k-row" id="k-hours">
+            <label><span data-t="from"></span><input type="datetime-local" id="k-from" required></label>
+            <label><span data-t="to"></span><input type="datetime-local" id="k-to" required></label>
+            <button class="btn btn-gold" type="submit" data-t="save"></button>
+          </form>
+          <div class="k-row">
+            <button class="btn btn-outline" type="button" id="k-open-now" data-t="open_now"></button>
+            <button class="btn btn-outline" type="button" id="k-close-now" data-t="close_now"></button>
+          </div>
+          <h3 data-t="add"></h3>
+          <form class="k-row" id="k-add">
+            <input type="text" id="k-add-name" maxlength="40">
+            <input type="text" id="k-add-song" list="k-add-songs" autocomplete="off">
+            <datalist id="k-add-songs"></datalist>
+            <button class="btn btn-gold" type="submit" data-t="add"></button>
+          </form>
+          <h3 data-t="sung"></h3>
+          <ul class="k-done" id="k-done"></ul>
+          <p class="k-empty" id="k-done-empty" data-t="sung_empty" hidden></p>
+          <div class="k-row">
+            <button class="btn btn-outline" type="button" id="k-reset" data-t="reset"></button>
+          </div>
+        </div>
+        <div class="k-row" id="k-signout-row" hidden>
+          <button class="btn btn-outline" type="button" id="k-signout" data-t="sign_out"></button>
+        </div>
+      </section>
+    </div>
+
+<style>
+  .karaoke { margin-top: 36px; display: flex; flex-direction: column; gap: 22px; }
+  .karaoke [hidden] { display: none !important; }
+  .karaoke button { font: inherit; cursor: pointer; }
+  .karaoke input, .karaoke select { font: inherit; font-size: 17px; color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; width: 100%; }
+  .karaoke input:focus, .karaoke select:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  #k-open, #k-tools { display: flex; flex-direction: column; gap: 22px; }
+  #k-tools { gap: 12px; }
+  .k-name { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
+  .k-msg { margin: 0; padding: 14px 18px; border-radius: 10px; background: var(--paper); color: var(--on-paper); text-shadow: none; font-weight: 500; }
+  .k-msg.err { background: #8E2A2A; color: #fff; }
+  .k-closed { margin: 0; padding: 28px 30px; border-radius: 10px; background: var(--card); text-shadow: none;
+    font-family: var(--serif); font-size: 28px; line-height: 1.25; max-width: 860px; }
+  .k-bar { display: flex; flex-direction: column; gap: 10px; padding: 24px 28px; border-radius: 10px; max-width: 860px;
+    background: var(--paper); color: var(--on-paper); text-shadow: none; scroll-margin-top: 90px; }
+  #k-bar-mine { font-family: var(--serif); font-size: 28px; line-height: 1.25; }
+  #k-bar-mine:empty { display: none; }
+  #k-bar-wait { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* No picking songs while this phone waits, or (for the host) while sign-up is closed. */
+  .karaoke.k-waiting .k-name, .karaoke.k-waiting #k-songs-box,
+  .karaoke.k-shut .k-name, .karaoke.k-shut #k-songs-box { display: none; }
+  .karaoke.k-waiting .k-cols, .karaoke.k-shut .k-cols { grid-template-columns: minmax(0, 1fr); }
+  .k-bar.flash { animation: k-flash 1.4s ease-out; }
+  /* Cooldown progress: --k-p goes from 0 (just signed up) to 1 (can sign up again). */
+  .k-meter { height: 6px; border-radius: 999px; background: color-mix(in srgb, currentColor 18%, transparent); overflow: hidden; }
+  .k-meter::after, .k-timed::after { content: ""; display: block; height: 100%; width: calc(var(--k-p, 0) * 100%);
+    background: var(--gold); border-radius: inherit; transition: width 1s linear; }
+  /* On a pill button the strip sits inside, clear of the round ends. */
+  .k-timed { position: relative; }
+  .k-timed::before, .k-timed::after { content: ""; position: absolute; left: 20px; bottom: 6px; height: 3px; border-radius: 999px; }
+  .k-timed::before { right: 20px; background: color-mix(in srgb, currentColor 22%, transparent); }
+  .k-timed::after { width: calc((100% - 40px) * var(--k-p, 0)); }
+  @keyframes k-flash { from { box-shadow: 0 0 0 5px var(--gold); transform: scale(1.02); } }
+  @media (prefers-reduced-motion: reduce) { .k-bar.flash { animation: none; } }
+  .k-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .k-box { background: var(--card); border-radius: 10px; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; text-shadow: none; }
+  .k-box h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.1; }
+  .k-box h3 { margin: 12px 0 0; font-size: 17px; }
+  .k-count { font-family: Inter, system-ui, sans-serif; font-size: 16px; color: var(--muted); }
+  .k-queue, .k-songs, .k-done { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .k-queue { counter-reset: q; }
+  .k-queue li, .k-songs li, .k-done li { border-top: 1px solid var(--divider); padding: 11px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .k-queue li:first-child, .k-songs li:first-child, .k-done li:first-child { border-top: 0; }
+  .k-queue li::before { counter-increment: q; content: counter(q); flex: 0 0 34px; height: 34px; border-radius: 999px;
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--gold); }
+  .k-queue li:first-child::before { background: var(--fill); color: var(--on-fill); border-color: var(--fill); }
+  .k-queue li.mine { background: color-mix(in srgb, var(--gold) 12%, transparent); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
+  .k-item { flex: 1 1 200px; min-width: 0; }
+  .k-item b { display: block; font-weight: 600; }
+  .k-item span { color: var(--muted); font-size: 15px; }
+  .k-item .k-tag { display: block; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  .k-songs .k-item { font-size: 16px; }
+  .k-sm { border: 1.5px solid var(--gold); color: var(--gold); background: transparent; border-radius: 999px; padding: 7px 16px; font-weight: 600; font-size: 15px; white-space: nowrap; text-decoration: none; }
+  .k-sm.solid { background: var(--fill); color: var(--on-fill); border-color: var(--fill); }
+  .k-sm:disabled { opacity: .45; cursor: default; }
+  .k-sm.quiet { border-color: var(--border); color: var(--muted); }
+  .k-confirm, .k-tools { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+  .k-tools { padding-left: 46px; }
+  .k-empty, .k-state { margin: 0; color: var(--muted); font-size: 15px; }
+  .k-state { color: var(--gold); font-weight: 600; }
+  .k-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .k-row input, .k-row select { flex: 1 1 200px; width: auto; }
+  .k-row label { flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+  .k-row label input { flex: none; width: 100%; }
+  .k-host .btn { border: 0; }
+  .k-host .btn-outline { border: 1.5px solid var(--text); background: transparent; }
+  .k-songs { max-height: 72vh; overflow-y: auto; padding-right: 6px; }
+  @media (max-width: 820px) {
+    .k-cols { grid-template-columns: minmax(0, 1fr); }
+    .k-box { padding: 18px 16px; }
+    .k-songs { max-height: none; overflow: visible; padding-right: 0; }
+    .k-tools { padding-left: 0; }
+    .k-closed { font-size: 23px; padding: 22px; }
+    .k-bar { padding: 20px 22px; }
+    #k-bar-mine { font-size: 23px; }
+  }
+</style>
+
+<script type="module">
+  const SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
+  const root = document.getElementById("karaoke");
+  const T = JSON.parse(root.dataset.strings);
+  const C = JSON.parse(root.dataset.config || "{}") || {};
+  const $ = (id) => document.getElementById(id);
+  const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  const store = {
+    get: (k) => { try { return localStorage.getItem("karaoke." + k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem("karaoke." + k, v); } catch (e) {} }
+  };
+  function el(tag, attrs, kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "text") e.textContent = v;
+      else if (k === "class") e.className = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    }
+    for (const c of kids || []) if (c) e.appendChild(c);
+    return e;
+  }
+  function msg(text, err) {
+    const m = root.querySelector(".k-msg");
+    m.textContent = text || "";
+    m.hidden = !text;
+    m.classList.toggle("err", !!err);
+    if (text) m.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  root.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[e.dataset.t]; });
+  $("k-name").placeholder = T.name_ph;
+  $("k-search").placeholder = T.search;
+  $("k-search").setAttribute("aria-label", T.search);
+  $("k-add-name").placeholder = T.add_name;
+  $("k-add-song").placeholder = T.add_song;
+  $("k-add-song").setAttribute("aria-label", T.add_song);
+
+  const isHostPage = /[?&]host\b/.test(location.search);
+  const COOLDOWN = (C.cooldown_minutes || 5) * 60;
+  const lang = document.documentElement.lang || "en";
+
+  // ---- songs from the Google Sheet (CSV) ----
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') q = false;
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  const colIndex = (letter) => (letter ? String(letter).toUpperCase().charCodeAt(0) - 65 : -1);
+  async function loadSongs() {
+    const r = await fetch(C.songs_csv, { cache: "no-store" });
+    if (!r.ok) throw new Error("songs " + r.status);
+    const rows = parseCSV(await r.text()).slice(1);
+    const s = colIndex(C.song_column || "C"), l = colIndex(C.link_column);
+    const out = [], seen = new Set();
+    for (const row of rows) {
+      const title = (row[s] || "").replace(/\s+/g, " ").trim();
+      if (!title || seen.has(title)) continue;
+      seen.add(title);
+      const link = l >= 0 ? (row[l] || "").trim() : "";
+      out.push({ title, link: /^https?:\/\//.test(link) ? link : null });
+    }
+    return out;
+  }
+  // Firestore document id for a song: the SHA-256 of its title, in lowercase hex.
+  // One document per song, so the same song can't be taken twice; the rules
+  // check the id against the title, so a guest can't book a song twice under other ids.
+  async function songId(title) {
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(title));
+    return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  if (!C.firebase || !C.firebase.projectId) msg(T.not_set_up, true);
+  else start().catch((e) => { console.error(e); msg(T.error, true); });
+
+  async function start() {
+    const [{ initializeApp }, fs, au, ac] = await Promise.all([
+      import(SDK + "firebase-app.js"), import(SDK + "firebase-firestore.js"), import(SDK + "firebase-auth.js"),
+      C.recaptcha_key ? import(SDK + "firebase-app-check.js") : null
+    ]);
+    const app = initializeApp(C.firebase);
+    // App Check: Firebase serves only this site's pages, not scripts that call it directly.
+    // localhost is one of the key's domains, so `jekyll serve` passes the real check too.
+    if (ac) {
+      ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(C.recaptcha_key), isTokenAutoRefreshEnabled: true });
+    }
+    const db = fs.getFirestore(app);
+    const auth = au.getAuth(app);
+
+    let songs = [], songsFailed = false;
+    let settings = null, signups = [], unsubSignups = null;
+    let user = null, isHost = false, open = null, busy = false;
+    // Our own entries: the rules let a guest sign up only under their own uid.
+    const isMine = (s) => !!user && !!s.uid && s.uid === user.uid;
+    let waitUntil = Number(store.get("wait") || 0);
+
+    const nameInput = $("k-name");
+    nameInput.value = store.get("name") || "";
+    nameInput.addEventListener("input", () => store.set("name", nameInput.value.trim()));
+    $("k-search").addEventListener("input", render);
+
+    loadSongs().then((s) => { songs = s; render(); }, (e) => { console.error(e); songsFailed = true; msg(T.songs_error, true); });
+
+    // ---- sign-up hours (karaoke/settings) ----
+    const ms = (t) => (t && t.toMillis ? t.toMillis() : null);
+    function phase() {
+      const from = ms(settings && settings.opensAt), to = ms(settings && settings.closesAt), now = Date.now();
+      if (from == null || to == null) return "closed";
+      return now < from ? "before" : now < to ? "open" : "after";
+    }
+    fs.onSnapshot(fs.doc(db, "karaoke", "settings"),
+      (snap) => { settings = snap.exists() ? snap.data() : null; fillHours(); tick(); },
+      (e) => { console.error(e); msg(T.error, true); });
+
+    function watchSignups(on) {
+      if (on && !unsubSignups) {
+        unsubSignups = fs.onSnapshot(fs.collection(db, "signups"), (snap) => {
+          signups = snap.docs.map((d) => {
+            const v = d.data({ serverTimestamps: "estimate" });
+            return { id: d.id, ref: d.ref, ...v, key: v.order ?? ms(v.createdAt) ?? Date.now() };
+          });
+          render();
+        }, (e) => {
+          // While sign-up is closed the server doesn't show the queue to guests.
+          unsubSignups = null; signups = []; render();
+          if (e.code !== "permission-denied") { console.error(e); msg(T.error, true); }
+        });
+      } else if (!on && unsubSignups) {
+        unsubSignups(); unsubSignups = null; signups = []; render();
+      }
+    }
+
+    // ---- auth: guests anonymously (one id per browser), hosts with Google ----
+    au.onAuthStateChanged(auth, async (u) => {
+      if (unsubSignups) { unsubSignups(); unsubSignups = null; }
+      user = u; isHost = false;
+      if (!u) { au.signInAnonymously(auth).catch((e) => { console.error(e); msg(T.error, true); }); showHost(); return; }
+      // Host controls only on the host page (?host): a host who stays signed in with
+      // Google sees the plain guest page without it, like everyone else.
+      if (!u.isAnonymous && isHostPage) {
+        // Only hosts may read the devices collection.
+        try { await fs.getDocs(fs.query(fs.collection(db, "devices"), fs.limit(1))); isHost = true; }
+        catch (e) { msg(T.not_host, true); }
+      }
+      showHost(); tick();
+    });
+
+    // ---- every second: open or closed, cooldown countdown ----
+    let lastPhase = null;
+    function tick() {
+      // While sign-up is closed the host sees what guests see (the notice), plus the
+      // queue as long as someone is still in it: singing goes on after sign-up ends.
+      // The name field and the song list stay hidden: nobody can sign up then.
+      const p = phase(), watch = p === "open" || isHost;
+      $("k-open").hidden = !(p === "open" || (isHost && queued().length > 0));
+      root.classList.toggle("k-shut", p !== "open");
+      const closed = $("k-closed");
+      closed.hidden = p === "open";
+      if (p === "before") {
+        const when = new Date(ms(settings.opensAt)).toLocaleString(lang, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+        closed.textContent = fmt(T.opens, { when });
+      } else closed.textContent = p === "after" ? T.ended : T.closed;
+      $("k-state").textContent = p === "open" ? T.status_open : T.status_closed;
+      if (user) watchSignups(watch);
+      if (p !== lastPhase) { lastPhase = p; open = null; render(); }
+      const left = Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000));
+      root.querySelectorAll(".k-songs .k-sing").forEach((b) => { b.disabled = !!left; });
+      bar(left);
+    }
+
+    // The bar at the bottom: this phone's songs in the queue, with their places,
+    // and the countdown to the next sign-up.
+    let barMine = "";
+    function bar(left) {
+      const queue = queued();
+      const lines = queue.flatMap((s, i) => (isMine(s) ? [fmt(i === 0 ? T.mine_now : T.mine, { song: s.song, n: i + 1 })] : []));
+      const b = $("k-bar");
+      b.hidden = !lines.length && !left;
+      // While this phone has to wait, the card replaces the name field and the song list.
+      root.classList.toggle("k-waiting", !!left);
+      const text = lines.join("\n");
+      if (text !== barMine) {
+        barMine = text;
+        $("k-bar-mine").replaceChildren(...lines.map((t) => el("div", { text: t })));
+      }
+      $("k-bar-wait").textContent = left
+        ? fmt(T.wait, { t: Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") })
+        : T.can_pick;
+      $("k-bar-meter").hidden = !left;
+      $("k-bar-meter").style.setProperty("--k-p", 1 - left / COOLDOWN);
+    }
+    setInterval(tick, 1000);
+
+    // ---- rendering ----
+    const queued = () => signups.filter((s) => s.status === "queued").sort((a, b) => a.key - b.key);
+    // Lists are rebuilt on every change; data-k names a control so that focus can
+    // come back to it (keyboard and screen-reader users don't lose their place).
+    const focusK = (k) => {
+      const e = k && root.querySelector('[data-k="' + CSS.escape(k) + '"]');
+      if (e && document.activeElement !== e) e.focus({ preventScroll: true });
+      return !!e;
+    };
+    function render() {
+      const fk = root.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+      const queue = queued();
+      const done = signups.filter((s) => s.status === "done").sort((a, b) => (ms(b.doneAt) || 0) - (ms(a.doneAt) || 0));
+      const taken = new Set(signups.map((s) => s.song));
+      const free = songs.filter((s) => !taken.has(s.title)).map((s) => s.title);
+      const links = Object.fromEntries(songs.map((s) => [s.title, s.link]));
+
+      const q = $("k-queue");
+      q.textContent = "";
+      queue.forEach((item, i) => {
+        const me = isMine(item);
+        const row = el("li", { class: me ? "mine" : "" }, [el("div", { class: "k-item" }, [
+          i < 2 ? el("span", { class: "k-tag", text: i === 0 ? T.now : T.next }) : null,
+          el("b", { text: item.song }),
+          el("span", { text: item.name + (me ? " (" + T.you + ")" : "") })
+        ])]);
+        if (isHost) {
+          const prev = queue[i - 1], next = queue[i + 1];
+          row.appendChild(el("div", { class: "k-tools" }, [
+            links[item.song] ? el("a", { class: "k-sm quiet", href: links[item.song], target: "_blank", rel: "noopener", text: "▶ " + T.video }) : null,
+            el("button", { class: "k-sm solid", type: "button", "data-k": "done:" + item.id, text: "✓ " + T.done, onclick: () => act(() => fs.updateDoc(item.ref, { status: "done", doneAt: fs.serverTimestamp() })) }),
+            prev ? el("button", { class: "k-sm quiet", type: "button", "data-k": "up:" + item.id, text: "↑", title: T.up, "aria-label": T.up, onclick: () => swap(item, prev) }) : null,
+            next ? el("button", { class: "k-sm quiet", type: "button", "data-k": "down:" + item.id, text: "↓", title: T.down, "aria-label": T.down, onclick: () => swap(item, next) }) : null,
+            el("button", { class: "k-sm quiet", type: "button", "data-k": "remove:" + item.id, text: "✕ " + T.remove, onclick: () => act(() => fs.deleteDoc(item.ref)) })
+          ]));
+        }
+        q.appendChild(row);
+      });
+      bar(Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000)));
+      $("k-queue-n").textContent = queue.length ? "(" + queue.length + ")" : "";
+      $("k-queue-empty").hidden = !!queue.length;
+
+      const filter = $("k-search").value.trim().toLowerCase();
+      const list = free.filter((s) => !filter || s.toLowerCase().includes(filter));
+      const ul = $("k-songs");
+      ul.textContent = "";
+      if (open && !free.includes(open)) open = null;
+      const waiting = waitUntil > Date.now();
+      for (const title of list) {
+        const li = el("li", {}, [
+          el("div", { class: "k-item", text: title }),
+          el("button", { class: "k-sm k-sing", type: "button", "data-k": "sing:" + title, text: T.sing, onclick: () => pick(title) })
+        ]);
+        li.lastChild.disabled = waiting;
+        if (open === title) li.appendChild(el("div", { class: "k-confirm" }, [
+          el("button", { class: "k-sm solid", type: "button", "data-k": "confirm:" + title, text: T.confirm, onclick: () => signup(title) }),
+          el("button", { class: "k-sm quiet", type: "button", "data-k": "cancel:" + title, text: T.cancel, onclick: () => { open = null; render(); focusK("sing:" + title); } })
+        ]));
+        ul.appendChild(li);
+      }
+      $("k-songs-n").textContent = songs.length ? "(" + free.length + ")" : "";
+      $("k-songs-empty").hidden = !!list.length || !songs.length;
+
+      if (isHost) {
+        const d = $("k-done");
+        d.textContent = "";
+        for (const item of done) d.appendChild(el("li", {}, [
+          el("div", { class: "k-item" }, [el("b", { text: item.song }), el("span", { text: item.name })]),
+          el("button", { class: "k-sm quiet", type: "button", "data-k": "undo:" + item.id, text: T.undo, onclick: () => act(() => fs.updateDoc(item.ref, { status: "queued" })) })
+        ]));
+        $("k-done-empty").hidden = !!done.length;
+        // Suggestions for "add a singer": the free songs. Rebuilt only when they change,
+        // so an open suggestion list doesn't close under the host's fingers.
+        const dl = $("k-add-songs"), all = free.join("\n");
+        if (dl.dataset.songs !== all) {
+          dl.dataset.songs = all;
+          dl.replaceChildren(...free.map((s) => el("option", { value: s })));
+        }
+      }
+      focusK(fk);
+    }
+
+    // ---- guest ----
+    function pick(title) {
+      if (!nameInput.value.trim()) { msg(T.need_name, true); nameInput.focus(); return; }
+      if (waitUntil > Date.now()) return;
+      open = open === title ? null : title;
+      render();
+      focusK((open ? "confirm:" : "sing:") + title);
+    }
+    async function signup(title) {
+      const name = nameInput.value.trim();
+      if (!name) { msg(T.need_name, true); nameInput.focus(); return; }
+      if (busy || !user) return;
+      busy = true; msg("");
+      let id;
+      try { id = await songId(title); } catch (e) { busy = false; console.error(e); msg(T.error, true); return; }
+      try {
+        // One write: the song, and this phone's "last sign-up" stamp (the server allows it once per 5 min).
+        await bookSong(id, { song: title, name, createdAt: fs.serverTimestamp(), status: "queued", uid: user.uid },
+          (tx) => tx.set(fs.doc(db, "devices", user.uid), { last: fs.serverTimestamp(), song: id }));
+        waitUntil = Date.now() + COOLDOWN * 1000;
+        store.set("wait", waitUntil);
+        open = null;
+        render(); tick();
+        const b = $("k-bar");
+        b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
+        b.scrollIntoView({ block: "start", behavior: "smooth" });
+      } catch (e) {
+        open = null;
+        if (e.code === "taken") msg(T.taken, true);
+        else if (e.code === "permission-denied") {
+          // Sign-up is closed, the song is gone, or this phone signed up less than 5 minutes ago.
+          // (Ask the server: the local queue may still show our own rejected entry.)
+          let taken = false;
+          try { taken = (await fs.getDocFromServer(fs.doc(db, "signups", id))).exists(); } catch (e2) {}
+          if (phase() !== "open") msg(T.closed, true);
+          else if (taken) msg(T.taken, true);
+          else msg(fmt(T.cooldown, { m: COOLDOWN / 60 }), true);
+        } else { console.error(e); msg(T.error, true); }
+        render();
+      } finally { busy = false; }
+    }
+
+    // ---- host ----
+    function showHost() {
+      $("k-host").hidden = !isHostPage;
+      const google = !!user && !user.isAnonymous;
+      $("k-signin").hidden = google;
+      $("k-signout-row").hidden = !google;
+      $("k-tools").hidden = !isHost;
+      $("k-who").textContent = google ? fmt(T.signed_in, { email: user.email }) : "";
+      fillHours(); render();
+    }
+    async function act(fn) {
+      try { await fn(); } catch (e) {
+        if (e.code !== "taken") console.error(e);
+        msg(e.code === "taken" ? T.taken : e.code === "permission-denied" ? T.denied : T.error, true);
+      }
+    }
+    // Writes a new sign-up only if the song is still free. The rules already stop a
+    // guest from replacing someone's entry, but a host may update any entry, so the
+    // check runs in a transaction for everyone. (Any other writes go in the same one.)
+    function bookSong(id, data, more) {
+      const ref = fs.doc(db, "signups", id);
+      return fs.runTransaction(db, async (tx) => {
+        if ((await tx.get(ref)).exists()) throw Object.assign(new Error("song taken"), { code: "taken" });
+        if (more) more(tx);
+        tx.set(ref, data);
+      });
+    }
+    function swap(a, b) {
+      const batch = fs.writeBatch(db);
+      batch.update(a.ref, { order: b.key });
+      batch.update(b.ref, { order: a.key });
+      act(() => batch.commit());
+    }
+    $("k-signin-btn").addEventListener("click", () => act(() => au.signInWithPopup(auth, new au.GoogleAuthProvider())));
+    $("k-signout").addEventListener("click", () => act(() => au.signOut(auth)));
+
+    const local = (t) => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    function fillHours() {
+      if (!settings || [$("k-from"), $("k-to")].includes(document.activeElement)) return;
+      if (ms(settings.opensAt)) $("k-from").value = local(ms(settings.opensAt));
+      if (ms(settings.closesAt)) $("k-to").value = local(ms(settings.closesAt));
+    }
+    function saveHours(from, to) {
+      if (!(to > from)) { msg(T.bad_hours, true); return; }
+      act(async () => {
+        await fs.setDoc(fs.doc(db, "karaoke", "settings"), { opensAt: fs.Timestamp.fromMillis(from), closesAt: fs.Timestamp.fromMillis(to) });
+        msg(T.saved);
+      });
+    }
+    $("k-hours").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveHours(new Date($("k-from").value).getTime(), new Date($("k-to").value).getTime());
+    });
+    $("k-open-now").addEventListener("click", () => saveHours(Date.now(), Date.now() + 4 * 3600000));
+    $("k-close-now").addEventListener("click", () => {
+      const from = Math.min(ms(settings && settings.opensAt) || Infinity, Date.now() - 1000);
+      saveHours(from, Date.now());
+    });
+
+    $("k-add").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("k-add-name").value.trim(), typed = $("k-add-song").value.trim();
+      if (!name || !typed) return;
+      // Only a free song: the exact title, the same title in other case or spacing,
+      // or the one free song whose title contains what was typed.
+      const taken = new Set(signups.map((s) => s.song));
+      const free = songs.map((s) => s.title).filter((t) => !taken.has(t));
+      const k = songKey(typed);
+      let song = free.find((t) => t === typed) || free.find((t) => songKey(t) === k);
+      if (!song) {
+        const hits = free.filter((t) => t.toLowerCase().includes(typed.toLowerCase()));
+        if (hits.length === 1) song = hits[0];
+      }
+      if (!song) { msg(T.pick_song, true); $("k-add-song").focus(); return; }
+      act(async () => {
+        await bookSong(await songId(song), { song, name, createdAt: fs.serverTimestamp(), status: "queued" });
+        $("k-add-name").value = ""; $("k-add-song").value = "";
+        msg("");
+      });
+    });
+
+    let resetArmed = false;
+    $("k-reset").addEventListener("click", () => {
+      const b = $("k-reset");
+      if (!resetArmed) {
+        resetArmed = true; b.textContent = T.reset_confirm;
+        setTimeout(() => { resetArmed = false; b.textContent = T.reset; }, 5000);
+        return;
+      }
+      resetArmed = false; b.textContent = T.reset;
+      act(async () => {
+        for (const name of ["signups", "devices"]) {
+          const snap = await fs.getDocs(fs.collection(db, name));
+          for (let i = 0; i < snap.docs.length; i += 400) {
+            const batch = fs.writeBatch(db);
+            snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+          }
+        }
+      });
+    });
+
+    showHost();
+  }
+</script>
