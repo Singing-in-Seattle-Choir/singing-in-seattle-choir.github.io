@@ -27,7 +27,11 @@ karaoke:
   cooldown_minutes: 5   # must match firebase/firestore.rules
   # Firebase web app config (Project settings → Your apps → Config).
   # Empty = the page says sign-up is not set up yet.
-  firebase: {}
+  firebase:
+    apiKey: "AIzaSyAbVy1zrWq5wS2TbsP3wJmNjUyItPgQMf8"
+    authDomain: "singing-in-seattle-karaoke.firebaseapp.com"
+    projectId: "singing-in-seattle-karaoke"
+    appId: "1:532888670451:web:e2e67f42e719c8080ce786"
 
 # Pages are in English unless they live under ru/ (see _data/i18n.yml).
 defaults:

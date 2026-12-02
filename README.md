@@ -66,8 +66,9 @@ hand and clear everything for a new evening.
 
 Songs are read from column C of the "Choir Karaoke" Google Sheet
 (`karaoke.songs_csv` in `_config.yml`; the sheet must be viewable by anyone
-with the link). The queue lives in Firebase (Firestore), and the limits above
-are enforced by `firebase/firestore.rules`. To set it up:
+with the link). The queue lives in Firebase project `singing-in-seattle-karaoke` (owned by
+the choir's Google account), and the limits above are enforced by
+`firebase/firestore.rules`. It was set up like this:
 
 1. Create a project at https://console.firebase.google.com (Analytics not needed).
 2. Build → Authentication → Get started; enable **Anonymous** and **Google**.

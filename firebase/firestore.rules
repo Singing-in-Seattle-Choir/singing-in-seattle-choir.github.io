@@ -1,4 +1,5 @@
 // Firestore security rules for the karaoke sign-up page (karaoke.html).
+// Firebase project: singing-in-seattle-karaoke (owned by singinginseattlechoir@gmail.com).
 // Paste into Firebase console → Firestore Database → Rules → Publish.
 //
 // karaoke/settings   { opensAt, closesAt }      sign-up hours, set by the host
@@ -17,7 +18,7 @@ service cloud.firestore {
     function isHost() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['istadn@gmail.com'];
+        && request.auth.token.email in ['istadn@gmail.com', 'singinginseattlechoir@gmail.com'];
     }
 
     function settings() {
