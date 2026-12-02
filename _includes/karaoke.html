@@ -453,9 +453,12 @@
       } catch (e) {
         open = null;
         if (e.code === "permission-denied") {
-          // The song is gone, sign-up is closed, or this phone signed up less than 5 minutes ago.
-          if (signups.some((s) => s.id === id)) msg(T.taken, true);
-          else if (phase() !== "open") msg(T.closed, true);
+          // Sign-up is closed, the song is gone, or this phone signed up less than 5 minutes ago.
+          // (Ask the server: the local queue may still show our own rejected entry.)
+          let taken = false;
+          try { taken = (await fs.getDocFromServer(fs.doc(db, "signups", id))).exists(); } catch (e2) {}
+          if (phase() !== "open") msg(T.closed, true);
+          else if (taken) msg(T.taken, true);
           else msg(fmt(T.cooldown, { m: COOLDOWN / 60 }), true);
         } else { console.error(e); msg(T.error, true); }
         render();
