@@ -96,6 +96,12 @@ this:
    "Browser key" to HTTP referrers `singinginseattle.org/*` and
    `singing-in-seattle-karaoke.firebaseapp.com/*`.
 
+The queue shows roughly how long it takes: the songs' lengths, from the
+YouTube Data API v3 with the Firebase browser key, plus a minute per singer.
+For that, in Google Cloud console enable "YouTube Data API v3" for the
+project and add it to that key's API restrictions; without it the queue just
+shows no time.
+
 Guests can also add a song that is missing: its title and a YouTube link
 go to the sheet's "Новые песни" tab (`karaoke.new_songs_csv`) and join the
 list right away. The page posts them to a small Apps Script web app,

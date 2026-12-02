@@ -7,11 +7,11 @@
 {%- if page.lang == "ru" -%}
 {%- capture k_strings -%}{
   "name": "Ваше имя", "name_ph": "Как вас объявить", "need_name": "Сначала напишите ваше имя.",
-  "queue": "Очередь", "queue_empty": "Пока никто не записался. Будьте первыми!",
+  "queue": "Очередь", "queue_empty": "Пока никто не записался. Будьте первыми!", "t_min": "{m} мин", "t_hmin": "{h} ч {m} мин",
   "songs": "Песни", "search": "Поиск песни", "no_songs": "Ничего не нашлось.",
   "sing": "Спеть", "confirm": "Записаться", "cancel": "Отмена",
   "you": "вы", "now": "Сейчас поёт", "next": "Следующий",
-  "mine": "«{song}» — вы №{n} в очереди", "mine_now": "«{song}» — ваша очередь петь!",
+  "mine": "«{song}» — вы №{n} в очереди", "mine_eta": "«{song}» — вы №{n} в очереди, петь примерно через {t}", "mine_now": "«{song}» — ваша очередь петь!", "mine_next": "«{song}» — вы следующий!",
   "can_pick": "Можно выбрать ещё одну песню.",
   "taken": "Эту песню только что выбрал кто-то другой.",
   "cooldown": "С одного телефона — одна песня в {m} мин. Попробуйте чуть позже.",
@@ -51,11 +51,11 @@
 {%- else -%}
 {%- capture k_strings -%}{
   "name": "Your name", "name_ph": "How should we call you up?", "need_name": "Please enter your name first.",
-  "queue": "Queue", "queue_empty": "No one has signed up yet. Be the first!",
+  "queue": "Queue", "queue_empty": "No one has signed up yet. Be the first!", "t_min": "{m} min", "t_hmin": "{h} h {m} min",
   "songs": "Songs", "search": "Find a song", "no_songs": "No songs found.",
   "sing": "Sing", "confirm": "Sign me up", "cancel": "Cancel",
   "you": "you", "now": "Singing now", "next": "Next",
-  "mine": "“{song}” — you are #{n} in the queue", "mine_now": "“{song}” — it’s your turn to sing!",
+  "mine": "“{song}” — you are #{n} in the queue", "mine_eta": "“{song}” — you are #{n} in the queue, on in about {t}", "mine_now": "“{song}” — it’s your turn to sing!", "mine_next": "“{song}” — you’re next!",
   "can_pick": "You can pick another song.",
   "taken": "Someone else has just picked this song.",
   "cooldown": "One song per phone every {m} min. Please try again a bit later.",
@@ -424,9 +424,58 @@
     nameInput.addEventListener("input", () => store.set("name", nameInput.value.trim()));
     $("k-search").addEventListener("input", render);
 
-    loadSongs().then((s) => { songs = s; render(); }, (e) => { console.error(e); songsFailed = true; msg(T.songs_error, true); });
+    loadSongs().then((s) => { songs = s; render(); loadDurations(); }, (e) => { console.error(e); songsFailed = true; msg(T.songs_error, true); });
     // Pick up songs other people add, every 2 minutes.
-    setInterval(() => { if (!document.hidden) loadSongs().then((s) => { songs = mergeLocal(s); render(); }, () => {}); }, 120000);
+    setInterval(() => { if (!document.hidden) loadSongs().then((s) => { songs = mergeLocal(s); render(); loadDurations(); }, () => {}); }, 120000);
+
+    // ---- song lengths, from the YouTube Data API with the Firebase browser key ----
+    // Kept in the browser: a video's length doesn't change.
+    const durations = (() => { try { return JSON.parse(store.get("dur") || "{}"); } catch (e) { return {}; } })();
+    const isoSeconds = (d) => {
+      const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d || "");
+      return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+    };
+    let durFailed = false;
+    async function loadDurations() {
+      const key = C.firebase && C.firebase.apiKey;
+      if (!key || durFailed) return;
+      const ids = [...new Set(songs.map((s) => s.link && (s.link.match(YT) || [])[1]).filter((id) => id && !(id in durations)))];
+      if (!ids.length) return;
+      for (let i = 0; i < ids.length; i += 50) {
+        const chunk = ids.slice(i, i + 50);
+        try {
+          const r = await fetch("https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=" + chunk.join(",") + "&key=" + encodeURIComponent(key));
+          // Without the API (not enabled for the key) the queue just shows no time.
+          if (!r.ok) { durFailed = true; console.warn("song lengths: YouTube API answered", r.status); return; }
+          const got = {};
+          for (const v of (await r.json()).items || []) got[v.id] = isoSeconds(v.contentDetails && v.contentDetails.duration);
+          // A video YouTube doesn't know (removed, private) gets 0: no length, and isn't asked about again.
+          for (const id of chunk) durations[id] = got[id] || 0;
+        } catch (e) { console.warn(e); return; }
+      }
+      store.set("dur", JSON.stringify(durations));
+      render();
+    }
+    // How long the queue takes: each song's length (the average one where it's
+    // unknown) plus a minute for the next singer to get to the microphone.
+    const CHANGEOVER = 60;
+    // Seconds each of these queue entries takes, or null while no lengths are known.
+    function slotSeconds(entries) {
+      const known = Object.values(durations).filter((x) => x > 0);
+      if (!known.length) return null;
+      const avg = known.reduce((a, b) => a + b, 0) / known.length;
+      const links = Object.fromEntries(songs.map((s) => [s.title, s.link]));
+      return entries.map((item) => (durations[(String(links[item.song] || "").match(YT) || [])[1]] || avg) + CHANGEOVER);
+    }
+    const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+    function minutes(sec) {
+      const min = Math.max(1, Math.round(sec / 60));
+      return min >= 60 ? fmt(T.t_hmin, { h: Math.floor(min / 60), m: min % 60 }) : fmt(T.t_min, { m: min });
+    }
+    function queueTime(queue) {
+      const slots = queue.length && slotSeconds(queue);
+      return slots ? minutes(sum(slots)) : "";
+    }
     let added = [];
     const mergeLocal = (list) => {
       const keys = new Set(list.map((s) => songKey(s.title)));
@@ -609,7 +658,15 @@
     let barMine = "";
     function bar(left) {
       const queue = queued();
-      const lines = queue.flatMap((s, i) => (isMine(s) ? [fmt(i === 0 ? T.mine_now : T.mine, { song: s.song, n: i + 1 })] : []));
+      // The wait counts the whole of the song being sung now (we don't know how far
+      // it is), less a minute, so that the singer is back in time rather than late.
+      const slots = slotSeconds(queue);
+      const lines = queue.flatMap((s, i) => {
+        if (!isMine(s)) return [];
+        if (i === 0) return [fmt(T.mine_now, { song: s.song })];
+        if (i === 1) return [fmt(T.mine_next, { song: s.song })];
+        return [fmt(slots ? T.mine_eta : T.mine, { song: s.song, n: i + 1, t: slots && minutes(sum(slots.slice(0, i)) - 60) })];
+      });
       const b = $("k-bar");
       b.hidden = !lines.length && !left;
       // While this phone has to wait, the card replaces the name field and the song list.
@@ -672,7 +729,8 @@
         q.appendChild(row);
       });
       bar(Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000)));
-      $("k-queue-n").textContent = queue.length ? "(" + queue.length + ")" : "";
+      const qt = queueTime(queue);
+      $("k-queue-n").textContent = queue.length ? "(" + queue.length + (qt ? " · ≈ " + qt : "") + ")" : "";
       $("k-queue-empty").hidden = !!queue.length;
 
       const filter = $("k-search").value.trim().toLowerCase();
