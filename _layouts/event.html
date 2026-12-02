@@ -31,9 +31,15 @@ layout: page
           <p>{{ e | loc: "summary", page.lang }}</p>
           {%- endif %}
         </div>
-        {%- if show_tickets or e.facebook or albums or e.playlists %}
+        {%- if show_tickets or e.facebook or albums or e.playlists or e.upcoming and e.karaoke %}
         <div class="actions">
           {% if show_tickets %}<a class="btn btn-cream" data-tickets href="{{ e.tickets }}" target="_blank" rel="noopener">{{ e | loc: "tickets_label", page.lang | default: t.get_tickets }}</a>{% endif %}
+          {%- comment -%} karaoke: true — the after-party has karaoke; link the sign-up page. Unlike
+            tickets, no data-tickets: the page script would drop it half an hour into the concert,
+            when the karaoke hasn't even started. The next rebuild after the event removes it. {%- endcomment -%}
+          {%- if e.upcoming and e.karaoke %}
+          <a class="btn btn-cream" href="{{ lp | append: '/karaoke.html' | relative_url }}"><svg class="i"><use href="#i-mic"/></svg>{{ t.karaoke_signup }}</a>
+          {%- endif %}
           {%- for album in albums %}
           <a class="btn btn-cream" href="{{ album.url }}" target="_blank" rel="noopener"><svg class="i"><use href="#i-photo"/></svg>{{ album | loc: "title", page.lang | default: t.photo_album }}</a>
           {%- endfor %}

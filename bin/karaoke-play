@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+"""Play a karaoke song in mpv from a karaoke:<YouTube id> link.
+
+On the karaoke page with ?host, tick "Play songs in mpv on this computer";
+then ▶ next to a song opens karaoke:<id>, and the browser hands it to this
+script. It plays the file bin/karaoke-download saved for that id, or streams
+it from YouTube if there is none. If mpv is already playing, the new song
+replaces the old one in the same window.
+
+    bin/karaoke-play --install [--dir DIR]   register as the karaoke: handler (once)
+    bin/karaoke-play karaoke:<id>            what the browser runs
+"""
+import argparse
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+from pathlib import Path
+
+ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+ap.add_argument("--dir", type=Path, default=Path.home() / "Videos" / "karaoke")
+ap.add_argument("--install", action="store_true")
+ap.add_argument("link", nargs="?")
+args = ap.parse_args()
+
+if args.install:
+    apps = Path.home() / ".local/share/applications"
+    apps.mkdir(parents=True, exist_ok=True)
+    (apps / "karaoke-play.desktop").write_text(f"""[Desktop Entry]
+Type=Application
+Name=Karaoke player
+Exec="{Path(__file__).resolve()}" --dir "{args.dir.resolve()}" %u
+MimeType=x-scheme-handler/karaoke;
+NoDisplay=true
+Terminal=false
+""")
+    subprocess.run(["update-desktop-database", str(apps)], check=False)
+    subprocess.run(["xdg-mime", "default", "karaoke-play.desktop", "x-scheme-handler/karaoke"], check=True)
+    print(f"karaoke: links now play in mpv, from {args.dir.resolve()}")
+    sys.exit(0)
+
+# Any web page can open a karaoke: link, so accept nothing but a YouTube id.
+m = re.fullmatch(r"karaoke:(?://)?([A-Za-z0-9_-]{11})/?", args.link or "")
+if not m:
+    sys.exit(f"not a karaoke:<YouTube id> link: {args.link!r}")
+vid = m.group(1)
+
+files = sorted(f for f in args.dir.glob("*") if f.name.endswith(f"[{vid}]" + f.suffix))
+target = str(files[0]) if files else f"https://www.youtube.com/watch?v={vid}"
+
+# mpv's control socket accepts any command, including running programs, so it
+# lives in the user's private runtime directory, never in a shared /tmp.
+runtime = os.environ.get("XDG_RUNTIME_DIR")
+if not runtime:
+    sys.exit("XDG_RUNTIME_DIR is not set")
+sock = os.path.join(runtime, "karaoke-mpv.sock")
+try:
+    with socket.socket(socket.AF_UNIX) as s:
+        s.connect(sock)
+        s.sendall(json.dumps({"command": ["loadfile", target, "replace"]}).encode() + b"\n")
+        s.sendall(json.dumps({"command": ["set_property", "pause", False]}).encode() + b"\n")
+except OSError:
+    subprocess.Popen(["mpv", "--fs", "--force-window=immediate", f"--input-ipc-server={sock}",
+                      f"--title={Path(target).stem if files else vid}", "--", target],
+                     stdin=subprocess.DEVNULL, start_new_session=True)

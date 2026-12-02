@@ -33,6 +33,7 @@ facebook: https://www.facebook.com/events/...   # optional
 # poster_alt: ...               # default "Poster for <title>"
 # map: https://maps.app.goo.gl/...   # default: Google Maps search for venue
 # photo: assets/events/...webp  # thumbnail in "Past events"; default: poster
+# karaoke: true                # "Karaoke sign-up" button while upcoming
 # playlists: [PLAYLIST_ID, ...] # YouTube playlists: embedded + a button
 # youtube: [VIDEO_ID, ...]      # single YouTube videos, embedded
 # photos: [assets/events/....webp, ...]   # gallery on the event page
@@ -48,6 +49,82 @@ The songs listed next to a playlist's player come from `_data/playlists.json`.
 After changing a playlist on YouTube, or adding one to an event, run
 `bin/update-playlists` (needs `yt-dlp`) and commit the result. A playlist
 missing from that file is shown as just a player.
+
+## Karaoke sign-up
+
+`karaoke.html` (and `ru/karaoke.html`) lets guests pick a song and join a
+queue. A guest must enter a name; one phone can sign up for one song every 5
+minutes; a song that has been sung stays off the list until the host starts a
+new evening. Guests see the list and the queue only during the sign-up hours
+the host sets; at other times they see a notice. The page is not in the menu:
+share the link or a QR code at the event, and set `karaoke: true` on the
+event so its page links here.
+
+The host opens the page with `?host` at the end of the address, signs in
+with Google, and can set the sign-up hours, mark songs as sung, reorder or
+remove entries, add singers by hand and clear everything for a new evening.
+
+Songs are read from column C of the "Choir Karaoke" Google Sheet
+(`karaoke.songs_csv` in `_config.yml`; the sheet must be viewable by anyone
+with the link). The queue lives in Firebase project
+`singing-in-seattle-karaoke` (owned by the choir's Google account), and the
+limits above are enforced by `firebase/firestore.rules`. It was set up like
+this:
+
+1. Create a project at https://console.firebase.google.com (Analytics not needed).
+2. Build → Authentication → Get started; enable **Anonymous** and **Google**.
+   Settings → Authorized domains: add `singinginseattle.org`.
+3. Build → Firestore Database → Create database (production mode, a US
+   region). Publish the rules from `firebase/firestore.rules` with
+   `npx firebase-tools login` (as the choir's account), then
+   `npx firebase-tools deploy --only firestore:rules` (`firebase.json` and
+   `.firebaserc` point it at the file and the project).
+   Hosts: in the Data tab, start a collection `hosts` and add one document
+   per host, its id the host's Google e-mail address (no fields needed).
+4. Project settings → Your apps → Web app (`</>`); copy the config values
+   (`apiKey`, `authDomain`, `projectId`, `appId`) into `karaoke.firebase` in
+   `_config.yml`. These values are public by design; the rules protect the data.
+5. App Check, so that only this site's pages (not scripts) can use the
+   database. In Google Cloud console (project `singing-in-seattle-karaoke`)
+   → Security → Fraud Defense (reCAPTCHA): create a key, type Website,
+   domains `singinginseattle.org` and `localhost`, no checkbox challenge.
+   In Firebase, Build → App Check → Apps → the web app → Fraud Defense, paste
+   its site key; put the same key into `karaoke.recaptcha_key`. Publish the
+   site, check the page works, then App Check → APIs → Cloud Firestore →
+   Enforce. (reCAPTCHA Classic keys can no longer be registered there.)
+6. In Google Cloud console → APIs & Services → Credentials, restrict the
+   "Browser key" to HTTP referrers `singinginseattle.org/*` and
+   `singing-in-seattle-karaoke.firebaseapp.com/*`.
+
+The queue shows roughly how long it takes: the songs' lengths, from the
+YouTube Data API v3 with the Firebase browser key, plus a minute per singer.
+For that, in Google Cloud console enable "YouTube Data API v3" for the
+project and add it to that key's API restrictions; without it the queue just
+shows no time.
+
+Guests can also add a song that is missing: its title and a YouTube link
+go to the sheet's "Новые песни" tab (`karaoke.new_songs_csv`) and join the
+list right away. The page posts them to a small Apps Script web app,
+`apps-script/add-song.gs`, owned by the choir's Google account (its
+`/exec` URL is `karaoke.add_song_api`). One phone can add up to 10 songs a
+day, and everyone together up to 20 an hour; while sign-up is open, the page
+allows one new song per phone every 5 minutes. To stop new songs, set
+`karaoke.add_song_open: false`: this hides the form, but the web app
+still answers anyone who calls it directly; to close it for real, archive
+its deployment (Deploy → Manage deployments).
+
+To play songs from the host's Linux laptop without relying on the venue's
+Wi-Fi (needs `mpv` and `yt-dlp`):
+
+1. Before the evening, set `karaoke.add_song_open: false` in `_config.yml`
+   so guests can no longer add songs, and run `bin/karaoke-download`: it
+   saves every song in the sheet to `~/Videos/karaoke` (`--dir` to change).
+   Run it again after new songs are added; it fetches only what is new.
+2. Once, run `bin/karaoke-play --install`: it makes the browser hand
+   `karaoke:` links to mpv.
+3. On the host page tick "Play songs in mpv on this computer". Now ▶ next to
+   a song plays it full screen from the downloaded file (or from YouTube if
+   it is missing), in the same mpv window as the previous song.
 
 ## Russian version
 
