@@ -1,0 +1,40 @@
+name: PR preview
+
+# Builds the site for each pull request and deploys it to a Firebase Hosting
+# preview channel (one per PR, kept for 30 days); the action comments the
+# preview URL on the PR. The real site stays on GitHub Pages (pages.yml).
+# Needs the FIREBASE_SERVICE_ACCOUNT secret, see README.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    # PRs from forks don't get the secret.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - name: Build
+        run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: singing-in-seattle-karaoke
+          expires: 30d

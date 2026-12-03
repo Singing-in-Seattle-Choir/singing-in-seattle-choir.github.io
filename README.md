@@ -157,3 +157,27 @@ Or without installing Ruby, using a container:
       sh -c 'bundle install && bundle exec jekyll serve --host 0.0.0.0'
 
 Then open http://localhost:4000/.
+
+## Pull request previews
+
+Each pull request from this repository is built and deployed to a preview
+channel of the Firebase Hosting site `singing-in-seattle` (in the
+`singing-in-seattle-karaoke` project; `.github/workflows/preview.yml`); a bot comment on the PR links to it, and
+every push to the PR updates it. A preview lives 30 days. The real site is
+still served by GitHub Pages.
+
+One-time setup, as the choir's account:
+
+1. Create the site (done):
+   `npx firebase-tools hosting:sites:create singing-in-seattle`.
+2. Google Cloud console → IAM & Admin → Service accounts → Create: name
+   `github-preview`, roles **Firebase Hosting Admin**, **API Keys Viewer**
+   and **Cloud Run Viewer**. Then the account → Keys → Add key → JSON.
+3. Put the whole JSON file into the repository secret
+   `FIREBASE_SERVICE_ACCOUNT`
+   (`gh secret set FIREBASE_SERVICE_ACCOUNT < key.json`), and delete the file.
+
+Karaoke sign-up on a preview talks to the real queue, but only if the
+preview's domain (`singing-in-seattle--pr…web.app`) is allowed by
+Authentication's authorized domains, the browser key's referrers and the
+App Check reCAPTCHA key; otherwise that part of the page doesn't work there.
