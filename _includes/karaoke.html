@@ -18,7 +18,13 @@
   "cooldown": "С одного телефона — одна песня в {m} мин. Попробуйте чуть позже.",
   "wait": "Следующая запись через {t}",
   "closed": "Запись на караоке сейчас закрыта.",
-  "opens": "Запись на караоке откроется {when}.",
+  "lead_collect": "После концерта {date} будем петь караоке! Если хотите спеть песню, которой ещё нет в нашем списке, добавьте её в форму ниже ссылкой на YouTube. Только это должно быть именно караоке-исполнение или хотя бы минусовка, а не оригинальный клип.",
+  "lead_collect_browse": "После концерта {date} будем петь караоке! А пока можно посмотреть, какие песни у нас есть.",
+  "lead_day": "Сегодня после концерта — караоке! Запись откроется здесь, на этой странице, когда концерт закончится. А пока можно посмотреть, какие песни у нас есть.",
+  "lead_day_at": "Сегодня после концерта — караоке! Запись откроется здесь, на этой странице, в {time}. А пока можно посмотреть, какие песни у нас есть.",
+  "lead_open": "Выберите песню, напишите своё имя — и она встанет в очередь. С одного телефона можно записаться на одну песню раз в 5 минут. Спетые песни до конца вечера из списка уходят.",
+  "lead_none": "Сейчас караоке не планируется. Мы поём караоке после некоторых концертов; когда будет следующий, здесь можно будет предложить песни.",
+  "songs_have": "Уже есть в списке",
   "ended": "Запись на караоке закончилась. Спасибо всем, кто пел!",
   "error": "Не получилось связаться с сервером. Проверьте интернет и попробуйте ещё раз.",
   "songs_error": "Не удалось загрузить список песен. Обновите страницу.",
@@ -28,7 +34,13 @@
   "hours": "Время записи", "from": "Начало", "to": "Конец", "save": "Сохранить",
   "open_now": "Открыть сейчас на 4 часа", "close_now": "Закрыть сейчас", "saved": "Время записи сохранено.",
   "bad_hours": "Конец должен быть позже начала.",
-  "status_open": "Сейчас запись открыта.", "status_closed": "Сейчас запись закрыта — гости видят только объявление.",
+  "st_open": "Сейчас запись открыта.",
+  "st_collect": "Запись закрыта. Гости видят список песен и могут добавлять новые (до дня концерта).",
+  "st_collect_browse": "Запись закрыта. Гости видят список песен; добавлять новые на сайте выключено.",
+  "st_day": "Запись закрыта. Сегодня концерт: гости видят список песен, новые добавить нельзя.",
+  "st_ended": "Запись закончилась — гости видят «спасибо».",
+  "st_none": "Запись закрыта. Концертов с караоке впереди нет — гости видят только объявление.",
+  "add_songs": "Гости могут добавлять новые песни, пока идёт запись на караоке",
   "done": "Спето", "remove": "Убрать", "up": "Выше", "down": "Ниже", "video": "Видео",
   "mpv": "Запускать песни в mpv на этом компьютере (bin/karaoke-play)",
   "setup": "Как настроить mpv на этом компьютере", "setup_lead": "Один раз, в терминале, в папке с клоном репозитория сайта (Linux).",
@@ -42,6 +54,7 @@
   "reset": "Новый вечер: очистить очередь", "reset_confirm": "Точно удалить очередь и список спетого? Нажмите ещё раз.",
   "denied": "Нет прав на это действие.",
   "suggest": "Добавить песню", "suggest_lead": "Нет нужной песни? Вставьте ссылку на караоке-версию на YouTube — название подставится само, его можно поправить.",
+  "suggest_lead_collect": "Вставьте ссылку на караоке-версию на YouTube — название подставится само, его можно поправить.",
   "s_title": "Название и исполнитель", "s_title_ph": "Например: Кукушка — Кино", "s_link": "Ссылка на YouTube", "s_link_ph": "https://www.youtube.com/watch?v=…",
   "s_add": "Добавить песню", "s_ok": "Спасибо! «{title}» теперь в списке песен.", "s_more": "Добавить ещё одну песню", "s_more_in": "Ещё одну песню можно добавить через {t}", "s_no_title": "Напишите название песни.",
   "s_bad_link": "Нужна ссылка на видео на YouTube (youtube.com или youtu.be).", "s_exists": "Такая песня уже есть в списке.", "s_exists_link": "Это видео уже есть в списке: «{title}».",
@@ -63,7 +76,13 @@
   "cooldown": "One song per phone every {m} min. Please try again a bit later.",
   "wait": "Next sign-up in {t}",
   "closed": "Karaoke sign-up is closed right now.",
-  "opens": "Karaoke sign-up opens {when}.",
+  "lead_collect": "After the concert on {date} we’ll sing karaoke! If you’d like to sing a song that isn’t on our list yet, add it with the form below: a link to it on YouTube. Please make sure it’s a karaoke version, or at least a backing track, not the original video.",
+  "lead_collect_browse": "After the concert on {date} we’ll sing karaoke! Meanwhile, have a look at the songs we have.",
+  "lead_day": "Karaoke tonight, right after the concert! Sign-up opens here, on this page, once the concert is over. Meanwhile, have a look at the songs we have.",
+  "lead_day_at": "Karaoke tonight, right after the concert! Sign-up opens here, on this page, at {time}. Meanwhile, have a look at the songs we have.",
+  "lead_open": "Pick a song, tell us your name, and it joins the queue. One song per phone every 5 minutes; songs that have been sung leave the list for the rest of the evening.",
+  "lead_none": "No karaoke is planned right now. We sing karaoke after some of our concerts; when the next one is coming up, you can suggest songs here.",
+  "songs_have": "Already on the list",
   "ended": "Karaoke sign-up is over. Thank you to everyone who sang!",
   "error": "Could not reach the server. Check your connection and try again.",
   "songs_error": "Could not load the song list. Please reload the page.",
@@ -73,7 +92,13 @@
   "hours": "Sign-up hours", "from": "Opens", "to": "Closes", "save": "Save",
   "open_now": "Open now for 4 hours", "close_now": "Close now", "saved": "Sign-up hours saved.",
   "bad_hours": "The closing time must be after the opening time.",
-  "status_open": "Sign-up is open now.", "status_closed": "Sign-up is closed now — guests only see a notice.",
+  "st_open": "Sign-up is open now.",
+  "st_collect": "Sign-up is closed. Guests see the song list and can add new songs (until the concert day).",
+  "st_collect_browse": "Sign-up is closed. Guests see the song list; adding new songs is turned off on the site.",
+  "st_day": "Sign-up is closed. It’s concert day: guests see the song list, no new songs.",
+  "st_ended": "Sign-up is over — guests see a thank-you.",
+  "st_none": "Sign-up is closed. No concert with karaoke is coming up — guests only see a notice.",
+  "add_songs": "Guests can add new songs while karaoke sign-up is open",
   "done": "Sung", "remove": "Remove", "up": "Up", "down": "Down", "video": "Video",
   "mpv": "Play songs in mpv on this computer (bin/karaoke-play)",
   "setup": "How to set up mpv on this computer", "setup_lead": "Once, in a terminal, in a clone of the website repository (Linux).",
@@ -87,6 +112,7 @@
   "reset": "New evening: clear the queue", "reset_confirm": "Really delete the queue and the sung list? Press again.",
   "denied": "You are not allowed to do this.",
   "suggest": "Add a song", "suggest_lead": "Can’t find your song? Paste a link to a karaoke version on YouTube: the title fills in by itself, and you can change it.",
+  "suggest_lead_collect": "Paste a link to a karaoke version on YouTube: the title fills in by itself, and you can change it.",
   "s_title": "Song and artist", "s_title_ph": "For example: Dancing Queen — ABBA", "s_link": "YouTube link", "s_link_ph": "https://www.youtube.com/watch?v=…",
   "s_add": "Add the song", "s_ok": "Thank you! “{title}” is now on the song list.", "s_more": "Add another song", "s_more_in": "You can add another song in {t}", "s_no_title": "Please enter the song title.",
   "s_bad_link": "Please paste a link to a YouTube video (youtube.com or youtu.be).", "s_exists": "This song is already on the list.", "s_exists_link": "This video is already on the list: “{title}”.",
@@ -95,8 +121,12 @@
   "s_too_many": "Too many songs in a row. Please try again later.", "s_too_many_day": "One phone can add up to {n} songs a day. Please try again tomorrow.", "s_error": "Could not add the song. Please try again."
 }{%- endcapture -%}
 {%- endif %}
+{%- comment -%} Days of the concerts with karaoke (karaoke: true), in the site's timezone: they decide
+  what guests see before the evening (see mode() below). {%- endcomment -%}
+{%- assign k_events = site.events | where: "karaoke", true -%}
+{%- capture k_days -%}[{% for e in k_events %}"{{ e.date | date: "%Y-%m-%d" }}"{% unless forloop.last %},{% endunless %}{% endfor %}]{%- endcapture -%}
     <div class="karaoke" id="karaoke" data-strings="{{ k_strings | strip_newlines | escape }}"
-      data-config="{{ k | jsonify | escape }}">
+      data-config="{{ k | jsonify | escape }}" data-days="{{ k_days | escape }}" data-tz="{{ site.timezone }}">
       <p class="k-msg" role="status" aria-live="polite" hidden></p>
       <p class="k-closed" id="k-closed" hidden></p>
 
@@ -109,16 +139,16 @@
           <div class="k-meter" id="k-bar-meter" aria-hidden="true"></div>
         </div>
         <div class="k-cols">
-          <section class="k-box" aria-labelledby="k-queue-h">
+          <section class="k-box" id="k-queue-box" aria-labelledby="k-queue-h">
             <h2 id="k-queue-h"><span data-t="queue"></span> <span class="k-count" id="k-queue-n"></span></h2>
             <ol class="k-queue" id="k-queue"></ol>
             <p class="k-empty" id="k-queue-empty" data-t="queue_empty" hidden></p>
           </section>
 
           <section class="k-box" id="k-songs-box" aria-labelledby="k-songs-h">
-            <h2 id="k-songs-h"><span data-t="songs"></span> <span class="k-count" id="k-songs-n"></span></h2>
+            <h2 id="k-songs-h"><span id="k-songs-t" data-t="songs"></span> <span class="k-count" id="k-songs-n"></span></h2>
             <input type="search" id="k-search" class="k-search">
-            <ul class="k-songs" id="k-songs"></ul>
+            <ul class="k-songs" id="k-songs" aria-labelledby="k-songs-h"></ul>
             <p class="k-empty" id="k-songs-empty" data-t="no_songs" hidden></p>
           </section>
         </div>
@@ -147,7 +177,7 @@
 
       <section class="k-box k-suggest" id="k-suggest" aria-labelledby="k-suggest-h" hidden>
         <h2 id="k-suggest-h" data-t="suggest"></h2>
-        <p class="k-empty" data-t="suggest_lead"></p>
+        <p class="k-empty" id="k-s-lead"></p>
         <form class="k-row" id="k-suggest-form">
           <label><span data-t="s_link"></span><input type="url" id="k-s-link" inputmode="url" autocomplete="off" required></label>
           <label><span data-t="s_title"></span><input type="text" id="k-s-title" maxlength="120" required></label>
@@ -184,6 +214,7 @@
           </details>
           <h3 data-t="hours"></h3>
           <p class="k-state" id="k-state"></p>
+          <label class="k-check"><input type="checkbox" id="k-add-songs-on"> <span data-t="add_songs"></span></label>
           <form class="k-row" id="k-hours">
             <label><span data-t="from"></span><input type="datetime-local" id="k-from" required></label>
             <label><span data-t="to"></span><input type="datetime-local" id="k-to" required></label>
@@ -241,7 +272,10 @@
   #k-bar-wait { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
   /* No picking songs while this phone waits, or (for the host) while sign-up is closed. */
   .karaoke.k-waiting #k-songs-box, .karaoke.k-shut #k-songs-box { display: none; }
-  .karaoke.k-waiting .k-cols, .karaoke.k-shut .k-cols { grid-template-columns: minmax(0, 1fr); }
+  .karaoke.k-waiting .k-cols, .karaoke.k-shut .k-cols, .karaoke.k-browse .k-cols { grid-template-columns: minmax(0, 1fr); }
+  /* Before the evening: the "add a song" form first, then the list of songs we have. */
+  .karaoke.k-browse #k-open { order: 1; }
+  .karaoke.k-browse #k-host { order: 2; }
   .k-bar.flash { animation: k-flash 1.4s ease-out; }
   /* Cooldown progress: --k-p goes from 0 (just signed up) to 1 (can sign up again). */
   .k-meter { height: 6px; border-radius: 999px; background: color-mix(in srgb, currentColor 18%, transparent); overflow: hidden; }
@@ -512,7 +546,6 @@
 
     // ---- "add a song" → the sheet's "Новые песни" tab ----
     if (C.add_song_api && C.add_song_open !== false) {
-      $("k-suggest").hidden = false;
       let device = store.get("device");
       if (!device) { device = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); store.set("device", device); }
       const out = $("k-s-msg");
@@ -582,7 +615,7 @@
       });
       // Done: the thank-you replaces the form until the guest wants to add another
       // song; while sign-up is open, only once per cooldown (the button is grey until then).
-      const lead = root.querySelector('.k-suggest [data-t="suggest_lead"]');
+      const lead = $("k-s-lead");
       const more = $("k-s-more");
       let moreTimer = null;
       function moreTick() {
@@ -621,6 +654,43 @@
       if (from == null || to == null) return "closed";
       return now < from ? "before" : now < to ? "open" : "after";
     }
+    // What the page is for right now:
+    //   "collect"  a concert with karaoke is coming up: guests see our songs and add new ones;
+    //   "day"      the day of that concert: the songs, but no new ones (the host downloads them);
+    //   "open"     sign-up hours: the queue and sign-up (new songs only if the host allows);
+    //   "ended"    for a while after sign-up closes: a thank-you;
+    //   "none"     no karaoke coming up: just a notice.
+    // Concert days come from the events with karaoke: true, in the site's timezone.
+    const DAYS = JSON.parse(root.dataset.days || "[]").sort();
+    const TZ = root.dataset.tz || "America/Los_Angeles";
+    const ENDED_FOR = 12 * 3600000;
+    const dayOf = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
+    const nextDay = () => { const today = dayOf(Date.now()); return DAYS.find((d) => d >= today); };
+    function mode() {
+      if (phase() === "open") return "open";
+      const to = ms(settings && settings.closesAt), now = Date.now();
+      if (to != null && now >= to && now - to < ENDED_FOR) return "ended";
+      const d = nextDay();
+      return !d ? "none" : d === dayOf(now) ? "day" : "collect";
+    }
+    const canAddSongs = (m) => !!C.add_song_api && C.add_song_open !== false
+      && (m === "collect" || (m === "open" && !!(settings && settings.addSongs)));
+    function leadText(m) {
+      if (m === "collect") {
+        const date = new Date(nextDay() + "T12:00:00").toLocaleDateString(lang, { month: "long", day: "numeric" });
+        return fmt(canAddSongs(m) ? T.lead_collect : T.lead_collect_browse, { date });
+      }
+      if (m === "day") {
+        const from = ms(settings && settings.opensAt);
+        return from && from > Date.now() && dayOf(from) === dayOf(Date.now())
+          ? fmt(T.lead_day_at, { time: new Date(from).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit", timeZone: TZ,
+              // The concert's time; a visitor in another timezone also gets the zone's name.
+              ...(Intl.DateTimeFormat().resolvedOptions().timeZone !== TZ && { timeZoneName: "short" }) }) })
+          : T.lead_day;
+      }
+      return m === "open" ? T.lead_open : m === "none" ? T.lead_none : "";
+    }
+    let curMode = null;
     fs.onSnapshot(fs.doc(db, "karaoke", "settings"),
       (snap) => { settings = snap.exists() ? snap.data() : null; settingsKnown = true; fillHours(); tick(); },
       (e) => { console.error(e); msg(T.error, true); });
@@ -664,19 +734,30 @@
       // While sign-up is closed the host sees what guests see (the notice), plus the
       // queue as long as someone is still in it: singing goes on after sign-up ends.
       // The name field and the song list stay hidden: nobody can sign up then.
-      const p = phase(), watch = p === "open" || isHost;
-      $("k-open").hidden = !(p === "open" || (isHost && queued().length > 0));
-      root.classList.toggle("k-shut", p !== "open");
+      // Until the sign-up hours are known, nothing: the page doesn't know what it's for yet.
+      if (!settingsKnown) return;
+      const p = phase(), m = mode(), watch = p === "open" || isHost;
+      // Before the evening the song list is there to look at (no "Sing", no queue).
+      const browse = m === "collect" || m === "day", hostQueue = isHost && queued().length > 0;
+      curMode = m;
+      $("k-open").hidden = !(m === "open" || browse || hostQueue);
+      $("k-queue-box").hidden = browse && !hostQueue;
+      root.classList.toggle("k-browse", browse);
+      root.classList.toggle("k-shut", m !== "open" && !browse);
+      $("k-songs-t").textContent = browse ? T.songs_have : T.songs;
+      const lead = document.getElementById("k-lead"), lt = leadText(m);
+      if (lead) { lead.textContent = lt; lead.hidden = !lt; }
       const closed = $("k-closed");
-      closed.hidden = p === "open";
-      if (p === "before") {
-        const when = new Date(ms(settings.opensAt)).toLocaleString(lang, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-        closed.textContent = fmt(T.opens, { when });
-      } else closed.textContent = p === "after" ? T.ended : T.closed;
-      $("k-state").textContent = p === "open" ? T.status_open : T.status_closed;
+      closed.hidden = m !== "ended";
+      closed.textContent = T.ended;
+      $("k-suggest").hidden = !canAddSongs(m);
+      $("k-s-lead").textContent = m === "collect" ? T.suggest_lead_collect : T.suggest_lead;
+      $("k-state").textContent = T["st_" + m + (m === "collect" && !canAddSongs(m) ? "_browse" : "")];
+      const addOn = $("k-add-songs-on");
+      if (document.activeElement !== addOn) addOn.checked = !!(settings && settings.addSongs);
       if (user) watchSignups(watch);
-      if (p !== lastPhase) { lastPhase = p; if (p !== "open") closeSheet(); render(); }
-      const left = Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000));
+      if (p + m !== lastPhase) { lastPhase = p + m; if (p !== "open") closeSheet(); render(); }
+      const left = m === "open" ? Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000)) : 0;
       root.querySelectorAll(".k-songs .k-sing").forEach((b) => { b.disabled = !!left; });
       bar(left);
     }
@@ -727,6 +808,7 @@
       const done = signups.filter((s) => s.status === "done").sort((a, b) => (ms(b.doneAt) || 0) - (ms(a.doneAt) || 0));
       const taken = new Set(signups.map((s) => s.song));
       const free = songs.filter((s) => !taken.has(s.title)).map((s) => s.title);
+      const browse = curMode === "collect" || curMode === "day";
       const links = Object.fromEntries(songs.map((s) => [s.title, s.link]));
       const mpv = $("k-mpv").checked;
       // With mpv on, ▶ opens karaoke:<YouTube id>, which bin/karaoke-play plays from a downloaded file.
@@ -756,27 +838,31 @@
         }
         q.appendChild(row);
       });
-      bar(Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000)));
+      bar(curMode === "open" ? Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000)) : 0);
       const qt = queueTime(queue);
       $("k-queue-n").textContent = queue.length ? "(" + queue.length + (qt ? " · ≈ " + qt : "") + ")" : "";
       $("k-queue-empty").hidden = !!queue.length;
 
       const filter = $("k-search").value.trim().toLowerCase();
-      const list = free.filter((s) => !filter || s.toLowerCase().includes(filter));
+      // Before the evening: every song, just to look at.
+      const shown = browse ? songs.map((s) => s.title) : free;
+      const list = shown.filter((s) => !filter || s.toLowerCase().includes(filter));
       const ul = $("k-songs");
       ul.textContent = "";
+      // With no Sing buttons inside, the list itself takes focus, so that it can be scrolled from the keyboard.
+      if (browse) ul.tabIndex = 0; else ul.removeAttribute("tabindex");
       // Someone else took the song while the sheet was up.
       if (open && !busy && !free.includes(open) && !$("k-sheet-ok").hidden) sheetFail(T.taken);
       const waiting = waitUntil > Date.now();
       for (const title of list) {
         const li = el("li", {}, [
           el("div", { class: "k-item", text: title }),
-          el("button", { class: "k-sm k-sing", type: "button", "data-k": "sing:" + title, text: T.sing, onclick: () => pick(title) })
+          browse ? null : el("button", { class: "k-sm k-sing", type: "button", "data-k": "sing:" + title, text: T.sing, onclick: () => pick(title) })
         ]);
-        li.lastChild.disabled = waiting;
+        if (!browse) li.lastChild.disabled = waiting;
         ul.appendChild(li);
       }
-      $("k-songs-n").textContent = songs.length ? "(" + free.length + ")" : "";
+      $("k-songs-n").textContent = songs.length ? "(" + shown.length + ")" : "";
       $("k-songs-empty").hidden = !!list.length || !songs.length;
 
       if (isHost) {
@@ -913,7 +999,7 @@
     function saveHours(from, to) {
       if (!(to > from)) { msg(T.bad_hours, true); return; }
       act(async () => {
-        await fs.setDoc(fs.doc(db, "karaoke", "settings"), { opensAt: fs.Timestamp.fromMillis(from), closesAt: fs.Timestamp.fromMillis(to) });
+        await fs.setDoc(fs.doc(db, "karaoke", "settings"), { opensAt: fs.Timestamp.fromMillis(from), closesAt: fs.Timestamp.fromMillis(to) }, { merge: true });
         msg(T.saved);
       });
     }
@@ -925,6 +1011,12 @@
     $("k-close-now").addEventListener("click", () => {
       const from = Math.min(ms(settings && settings.opensAt) || Infinity, Date.now() - 1000);
       saveHours(from, Date.now());
+    });
+
+    // Whether guests may add new songs during the karaoke itself (it depends on the venue's internet).
+    $("k-add-songs-on").addEventListener("change", (e) => {
+      const on = e.target.checked;
+      act(() => fs.setDoc(fs.doc(db, "karaoke", "settings"), { addSongs: on }, { merge: true }));
     });
 
     $("k-add").addEventListener("submit", (e) => {

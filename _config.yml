@@ -31,8 +31,9 @@ karaoke:
   new_link_column: C
   # /exec URL of apps-script/add-song.gs. Empty = no "add a song" form.
   add_song_api: "https://script.google.com/macros/s/AKfycbyBclZPIJ95Sr_jSs6PVJu_aQxC7kYtuiH0j7VaHctv7nqfwhHIiuVIKxDXR88kaz2G/exec"
-  # false hides the "add a song" form, e.g. on the day of the evening, once
-  # the host has downloaded the songs. Takes effect after the site rebuilds.
+  # The page shows the "add a song" form before a karaoke concert (until its
+  # day) and, if the host allows, during sign-up. false hides it always.
+  # Takes effect after the site rebuilds.
   add_song_open: true
   cooldown_minutes: 5   # must match firebase/firestore.rules
   # Firebase web app config (Project settings → Your apps → Config).
