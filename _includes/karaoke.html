@@ -6,7 +6,7 @@
 {%- assign k = site.karaoke -%}
 {%- if page.lang == "ru" -%}
 {%- capture k_strings -%}{
-  "name": "Ваше имя", "name_ph": "Как вас объявить", "need_name": "Сначала напишите ваше имя.",
+  "name": "Ваше имя", "name_ph": "Как вас объявить", "need_name": "Сначала напишите ваше имя.", "rude_name": "Такое имя мы не покажем в очереди. Напишите, пожалуйста, имя без грубых слов.",
   "queue": "Очередь", "queue_empty": "Пока никто не записался. Будьте первыми!", "t_min": "{m} мин", "t_hmin": "{h} ч {m} мин",
   "songs": "Песни", "search": "Поиск песни", "no_songs": "Ничего не нашлось.",
   "sing": "Спеть", "confirm": "Записаться", "cancel": "Отмена", "close": "Закрыть",
@@ -59,13 +59,14 @@
   "s_add": "Добавить песню", "s_ok": "Спасибо! «{title}» теперь в списке песен.", "s_more": "Добавить ещё одну песню", "s_more_in": "Ещё одну песню можно добавить через {t}", "s_no_title": "Напишите название песни.",
   "s_bad_link": "Нужна ссылка на видео на YouTube (youtube.com или youtu.be).", "s_exists": "Такая песня уже есть в списке.", "s_exists_link": "Это видео уже есть в списке: «{title}».",
   "s_similar": "Похоже, эта песня уже есть в списке: «{title}». Если это всё-таки другая песня, нажмите «Всё равно добавить».", "s_similar_hint": "Похоже, эта песня уже есть в списке: «{title}».", "s_add_anyway": "Всё равно добавить",
+  "s_rude": "В названии есть грубые слова — такую песню мы не добавим.",
   "s_fetching": "Беру название с YouTube…", "s_from_yt": "Название взято с YouTube — проверьте и поправьте, если нужно.",
   "s_no_video": "Такого видео на YouTube не нашлось. Проверьте ссылку.",
   "s_too_many": "Слишком много песен подряд. Попробуйте позже.", "s_too_many_day": "С одного телефона можно добавить не больше {n} песен в день. Попробуйте завтра.", "s_error": "Не получилось добавить песню. Попробуйте ещё раз."
 }{%- endcapture -%}
 {%- else -%}
 {%- capture k_strings -%}{
-  "name": "Your name", "name_ph": "How should we call you up?", "need_name": "Please enter your name first.",
+  "name": "Your name", "name_ph": "How should we call you up?", "need_name": "Please enter your name first.", "rude_name": "We can’t show this name in the queue. Please use a name without rude words.",
   "queue": "Queue", "queue_empty": "No one has signed up yet. Be the first!", "t_min": "{m} min", "t_hmin": "{h} h {m} min",
   "songs": "Songs", "search": "Find a song", "no_songs": "No songs found.",
   "sing": "Sing", "confirm": "Sign me up", "cancel": "Cancel", "close": "Close",
@@ -118,6 +119,7 @@
   "s_add": "Add the song", "s_ok": "Thank you! “{title}” is now on the song list.", "s_more": "Add another song", "s_more_in": "You can add another song in {t}", "s_no_title": "Please enter the song title.",
   "s_bad_link": "Please paste a link to a YouTube video (youtube.com or youtu.be).", "s_exists": "This song is already on the list.", "s_exists_link": "This video is already on the list: “{title}”.",
   "s_similar": "This song seems to be on the list already: “{title}”. If it is a different song, press “Add anyway”.", "s_similar_hint": "This song seems to be on the list already: “{title}”.", "s_add_anyway": "Add anyway",
+  "s_rude": "The title has rude words, so we can’t add this song.",
   "s_fetching": "Getting the title from YouTube…", "s_from_yt": "The title is from YouTube: check it and fix it if needed.",
   "s_no_video": "There is no such video on YouTube. Please check the link.",
   "s_too_many": "Too many songs in a row. Please try again later.", "s_too_many_day": "One phone can add up to {n} songs a day. Please try again tomorrow.", "s_error": "Could not add the song. Please try again."
@@ -473,6 +475,64 @@
   }
   const findSimilar = (title, list) => list.map((t) => [t, similarity(title, t)])
     .filter(([, s]) => s >= 0.75).sort((x, y) => y[1] - x[1]).map(([t]) => t);
+  // Is there a swear word (Russian mat or English) in a name or a song title?
+  // Catches the usual disguises: Latin look-alike letters inside Russian words
+  // (xуй), digits for letters (3a, 0), dots/spaces/asterisks between letters
+  // (х.у.й, f u c k, f*ck), and repeated letters (хууууй, fuuuck). Roots that
+  // are also parts of ordinary words are matched only at a word's start or as a
+  // whole word (ребята, Сукачёв, мандарин, Moby Dick, Joe Cocker stay fine).
+  const RU = [
+    /х[уy][йеёяию]/,                       // хуй, хуёвый, хуя, нахуй
+    /пи[зс]д/,                             // пизда, спиздить
+    /(^|[^а-я])(за|на|по|от|у|вы|до|раз|рас|при|про|подъ?|съ|въ?|объ?|из|недо|пере|долбо|ё)?[её]б(?!ург)(а|у|и|ну|л|ан|ен|ёт|ет|ыв|ищ|о|ырь|ли|ля|$|[^а-я])/,
+    /(^|[^а-я])(вы)?бля(д|т|х|$|[^а-я])/, // бля, блядь, выблядок (not корабля, сабля)
+    /(^|[^а-я])му[дт]а(к|ч|л)/,            // мудак (not мудрый)
+    /(^|[^а-я])мудил/,
+    /(^|[^а-я])залуп/,
+    /(^|[^а-я])(пид[оа]?р|пед[оа]р|педрил|педераст)/,                        // пидор, пидар, пидр
+    /(^|[^а-я])педик/,
+    /(^|[^а-я])шлюх/,
+    /(^|[^а-я])гандон/,
+    /(^|[^а-я])дроч/,
+    /(^|[^а-я])(на|по)?хер(н[яюеиё]|а|$|[^а-я])/,  // хер, нахер, херня (not херувим, Хернандес)
+    /(^|[^а-я])жоп/,
+    /(^|[^а-я])су(ка|ки|ку|кой)($|[^а-я])/, /(^|[^а-я])су(чк|чар|чий|чья)/, // сука (not Сукачёв)
+    /(^|[^а-я])манд(а|у|ой|ы)($|[^а-я])/,  // not мандарин
+    /(^|[^а-я])говн/,
+    /(^|[^а-я])срак/,
+    /(^|[^а-я])(вы|за|об|на)?сер(ун|ыш)/
+  ];
+  const EN = [
+    /f+[u*]+ck/, /\bf+[u*]+k+(ed|er|ing|s)?\b/, /\bf\*+k/, /phuck/, /\bfck/, /\bwtf\b/,
+    /\bshit(?!a?ake)/, /(bull|horse|dip)shit/, /bitch/, /\bcunt/, /whore/, /\bslut/, /\bdickhead/, /(?<!moby )\bdicks?\b(?! *(cheney|van|tracy|clark))/,
+    /\bcocks?(sucker)?\b/, /\bpussy(?!cat)/, /asshole/, /\bass(es)?\b/, /\barse\b/, /\bbastard/,
+    /motherf/, /\bnigg/, /\bfag(got)?s?\b/, /\bcum\b/, /\btits?\b/, /\bboob/, /\bpenis(es)?\b/, /\bvagina/, /\bdildo/, /\bwank/, /\bjizz/
+  ];
+  const LAT2CYR = { a: "а", b: "в", c: "с", e: "е", h: "н", k: "к", m: "м", o: "о", p: "р", t: "т", x: "х", y: "у" };
+  const DIG = { 0: "о", 1: "и", 3: "з", 6: "б", "@": "а", 4: "ч" };
+
+  function variants(text) {
+    let s = String(text).toLowerCase().replace(/ё/g, "е");
+    // "х.у.й", "f u c k!", "f*u*c*k": glue runs of single letters split by dots, spaces,
+    // dashes or asterisks (one hidden letter, as in х*й, is checked below).
+    s = s.replace(/(?<![\p{L}\p{N}])\p{L}(?:[\s.\-_,*]+\p{L}){2,}(?![\p{L}\p{N}])/gu, (m) => m.replace(/[\s.\-_,*]+/g, ""));
+    s = s.replace(/(\p{L})[.\-_]+(?=\p{L})/gu, "$1");            // х.уй, f-ck
+    s = s.replace(/(\p{L})\1{2,}/gu, "$1");     // хууууй → хуй, fuuuck → fuck
+    // Words with any Cyrillic letter: Latin look-alikes and digits become Cyrillic.
+    const ru = s.replace(/[\p{L}\d@*]+/gu, (w) => (/[а-я]/.test(w) || /^[xхyуeе*]+$/.test(w) ? [...w].map((ch) => LAT2CYR[ch] || DIG[ch] || ch).join("") : w));
+    return { ru, en: s.replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/@/g, "a").replace(/\$/g, "s") };
+  }
+  function isRude(text) {
+    // Gluing "х.уй" also glues "сука-блядь" into one word, so check the text with
+    // dots and dashes as spaces too; and each with doubled letters single (хууй → хуй).
+    const t = String(text);
+    return [t, t.replace(/[.\-_]+/g, " ")].some((s) => check(s) || check(s.replace(/(\p{L})\1/gu, "$1")));
+  }
+  function check(text) {
+    const { ru, en } = variants(text);
+    const ruStar = ru.replace(/\*/g, "у");   // х*й, п*зда → treat * as a hidden letter
+    return RU.some((re) => re.test(ru) || re.test(ruStar) || re.test(ru.replace(/\*/g, "и"))) || EN.some((re) => re.test(en));
+  }
   async function loadTab(url, titleCol, linkCol) {
     const r = await fetch(url, { cache: "no-store" });
     if (!r.ok) throw new Error("songs " + r.status);
@@ -662,6 +722,7 @@
         const dup = sameVideo(id);
         if (dup) return say(fmt(T.s_exists_link, { title: dup.title }), true);
         if (!title) return say(T.s_no_title, true);
+        if (isRude(title)) return say(T.s_rude, true);
         if (songs.some((s) => songKey(s.title) === songKey(title))) return say(T.s_exists, true);
         // Probably the same song under another spelling: ask once; the second press adds it
         // (it may really be another song, or another karaoke version is wanted).
@@ -675,7 +736,7 @@
         try {
           // text/plain keeps this a "simple" request, which Apps Script accepts from another site.
           const r = await fetch(C.add_song_api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ title, link, name: store.get("name") || "", device }) }).then((x) => x.json());
+            body: JSON.stringify({ title, link, name: isRude(store.get("name") || "") ? "" : store.get("name") || "", device }) }).then((x) => x.json());
           if (r.ok) {
             added.push({ title: r.title, link: r.link });
             songs = mergeLocal(songs);
@@ -1009,6 +1070,7 @@
     async function signup(title) {
       const name = nameInput.value.trim();
       if (!name) { sheetError(T.need_name); nameInput.focus(); return; }
+      if (isRude(name)) { sheetError(T.rude_name); nameInput.focus(); nameInput.select(); return; }
       if (busy || !user) return;
       store.set("name", name);
       busy = true; sheetError(""); msg("");
