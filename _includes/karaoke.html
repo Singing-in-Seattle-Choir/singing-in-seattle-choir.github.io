@@ -756,7 +756,13 @@
       const addOn = $("k-add-songs-on");
       if (document.activeElement !== addOn) addOn.checked = !!(settings && settings.addSongs);
       if (user) watchSignups(watch);
-      if (p + m !== lastPhase) { lastPhase = p + m; if (p !== "open") closeSheet(); render(); }
+      if (p + m !== lastPhase) {
+        lastPhase = p + m;
+        // A sign-up already on its way is left to finish: it closes the sheet
+        // itself, or says in it why it failed (e.g. that sign-up has just closed).
+        if (p !== "open" && !busy) closeSheet();
+        render();
+      }
       const left = m === "open" ? Math.max(0, Math.ceil((waitUntil - Date.now()) / 1000)) : 0;
       root.querySelectorAll(".k-songs .k-sing").forEach((b) => { b.disabled = !!left; });
       bar(left);
@@ -897,9 +903,13 @@
       $("k-sheet-ok").hidden = false;
       $("k-sheet-ok").disabled = false;
       $("k-sheet-cancel").textContent = T.cancel;
-      sheet.showModal();
       // With a name already known, no keyboard: the button is what's needed.
-      (nameInput.value.trim() ? $("k-sheet-ok") : nameInput).focus();
+      // (Set before showModal(), which focuses at once: a later focus() would
+      // be too late to keep the phone's keyboard from popping up.)
+      const known = !!nameInput.value.trim();
+      $("k-sheet-ok").autofocus = known;
+      nameInput.autofocus = !known;
+      sheet.showModal();
     }
     function closeSheet() { if (sheet.open) sheet.close(); }
     sheet.addEventListener("close", () => {
