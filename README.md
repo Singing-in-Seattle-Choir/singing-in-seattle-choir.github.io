@@ -55,10 +55,21 @@ missing from that file is shown as just a player.
 `karaoke.html` (and `ru/karaoke.html`) lets guests pick a song and join a
 queue. A guest must enter a name; one phone can sign up for one song every 5
 minutes; a song that has been sung stays off the list until the host starts a
-new evening. Guests see the list and the queue only during the sign-up hours
-the host sets; at other times they see a notice. The page is not in the menu:
-share the link or a QR code at the event, and set `karaoke: true` on the
-event so its page links here.
+new evening. The page is not in the menu: share the link or a QR code at the
+event, and set `karaoke: true` on the event so its page links here.
+
+What guests see depends on the concerts with `karaoke: true` and on the
+sign-up hours the host sets (dates are in the site's timezone):
+
+- **Before the concert** (any time while it is upcoming): an invitation to
+  add karaoke songs from YouTube, the form for that, and the list of songs
+  we already have (search, but no "Sing").
+- **On the concert day**: the same list, but no new songs, so that the host
+  can download them all.
+- **During the sign-up hours**: the queue and sign-up. New songs only if
+  the host ticks "Guests can add new songs while karaoke sign-up is open".
+- **For 12 hours after sign-up closes**: a thank-you.
+- **Otherwise** (no karaoke concert ahead): a notice.
 
 The host opens the page with `?host` at the end of the address, signs in
 with Google, and can set the sign-up hours, mark songs as sung, reorder or
@@ -108,16 +119,17 @@ list right away. The page posts them to a small Apps Script web app,
 `apps-script/add-song.gs`, owned by the choir's Google account (its
 `/exec` URL is `karaoke.add_song_api`). One phone can add up to 10 songs a
 day, and everyone together up to 20 an hour; while sign-up is open, the page
-allows one new song per phone every 5 minutes. To stop new songs, set
-`karaoke.add_song_open: false`: this hides the form, but the web app
+allows one new song per phone every 5 minutes. The page shows the form
+only as described above; to stop new songs altogether, set
+`karaoke.add_song_open: false`. Either way this only hides the form: the web app
 still answers anyone who calls it directly; to close it for real, archive
 its deployment (Deploy → Manage deployments).
 
 To play songs from the host's Linux laptop without relying on the venue's
 Wi-Fi (needs `mpv` and `yt-dlp`):
 
-1. Before the evening, set `karaoke.add_song_open: false` in `_config.yml`
-   so guests can no longer add songs, and run `bin/karaoke-download`: it
+1. On the concert day (the page no longer takes new songs then), run
+   `bin/karaoke-download`: it
    saves every song in the sheet to `~/Videos/karaoke` (`--dir` to change).
    Run it again after new songs are added; it fetches only what is new.
 2. Once, run `bin/karaoke-play --install`: it makes the browser hand

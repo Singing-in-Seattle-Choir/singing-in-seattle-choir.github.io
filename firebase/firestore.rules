@@ -2,7 +2,8 @@
 // Firebase project: singing-in-seattle-karaoke (owned by the choir's Google account).
 // Paste into Firebase console → Firestore Database → Rules → Publish.
 //
-// karaoke/settings   { opensAt, closesAt }      sign-up hours, set by the host
+// karaoke/settings   { opensAt, closesAt,       sign-up hours, set by the host;
+//                      addSongs? }              addSongs: guests may add new songs during sign-up
 // signups/{songId}   { song, name, createdAt, status: "queued" | "done", order?, uid? }
 //                    The id is the SHA-256 of the song title (lowercase hex),
 //                    so a song can be taken only once until the host clears
