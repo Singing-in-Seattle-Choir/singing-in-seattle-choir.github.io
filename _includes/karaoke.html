@@ -608,10 +608,12 @@
       const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(d || "");
       return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
     };
-    let durFailed = false;
+    // Once the API fails (not enabled, quota used up), neither the lengths nor the
+    // titles ask it again until the page is reloaded.
+    let apiFailed = false;
     async function loadDurations() {
       const key = C.firebase && C.firebase.apiKey;
-      if (!key || durFailed) return;
+      if (!key || apiFailed) return;
       const ids = [...new Set(songs.map((s) => s.link && (s.link.match(YT) || [])[1]).filter((id) => id && !(id in durations)))];
       if (!ids.length) return;
       for (let i = 0; i < ids.length; i += 50) {
@@ -619,7 +621,7 @@
         try {
           const r = await fetch("https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=" + chunk.join(",") + "&key=" + encodeURIComponent(key));
           // Without the API (not enabled for the key) the queue just shows no time.
-          if (!r.ok) { durFailed = true; console.warn("song lengths: YouTube API answered", r.status); return; }
+          if (!r.ok) { apiFailed = true; console.warn("song lengths: YouTube API answered", r.status); return; }
           const got = {};
           for (const v of (await r.json()).items || []) got[v.id] = isoSeconds(v.contentDetails && v.contentDetails.duration);
           // A video YouTube doesn't know (removed, private) gets 0: no length, and isn't asked about again.
@@ -664,7 +666,7 @@
       const ytId = (link) => (link.trim().match(YT) || [])[1];
       const sameVideo = (id) => id && songs.find((s) => s.link && ytId(s.link) === id);
 
-      // A pasted link fills in the title from YouTube (oEmbed), unless the guest
+      // A pasted link fills in the title from YouTube (Data API, else oEmbed), unless the guest
       // has typed a title of their own. Karaoke channels' words are cut off.
       const JUNK = "karaoke|караоке|minus|минус|instrumental|инструментал|backing|lyric|текст|official|video|видео|hd|4k|version|версия";
       const cleanTitle = (t) => t
@@ -673,6 +675,26 @@
         .replace(/(^|[\s|–—-])(karaoke(\s+version)?|караоке)(?=$|[\s|–—-])/giu, "$1")
         .split("|").map((x) => x.trim()).filter(Boolean).join(" | ")
         .replace(/\s+/g, " ").replace(/^[\s|–—-]+|[\s|–—-]+$/gu, "").slice(0, 120);
+      // The title from the YouTube Data API (the key the song lengths use), which
+      // also knows videos whose owners don't allow embedding, where oEmbed fails.
+      // Gives null for a video YouTube doesn't have (removed, private), or
+      // undefined when the API can't be asked or takes over 5 seconds (then oEmbed
+      // is asked instead).
+      async function apiTitle(id) {
+        const key = C.firebase && C.firebase.apiKey;
+        if (!key || apiFailed) return undefined;
+        try {
+          const r = await fetch("https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=" + id + "&key=" + encodeURIComponent(key),
+            { signal: AbortSignal.timeout(5000) });
+          if (!r.ok) { apiFailed = true; console.warn("song title: YouTube API answered", r.status); return undefined; }
+          const v = ((await r.json()).items || [])[0];
+          if (!v) return null;
+          // The length comes along for free: no need to ask for it once the song is added.
+          const sec = isoSeconds(v.contentDetails && v.contentDetails.duration);
+          if (sec && !durations[id]) { durations[id] = sec; store.set("dur", JSON.stringify(durations)); }
+          return (v.snippet && v.snippet.title) || undefined;
+        } catch (e) { apiFailed = true; console.warn(e); return undefined; }
+      }
       let autoTitle = "", lookup = 0, lookupTimer = null;
       async function lookupTitle() {
         const n = ++lookup, id = ytId($("k-s-link").value), t = $("k-s-title");
@@ -682,10 +704,17 @@
         if (t.value.trim() && t.value !== autoTitle) return;
         say(T.s_fetching);
         try {
-          const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+          let raw = await apiTitle(id);
           if (n !== lookup) return;
-          if (!r.ok) return say(r.status === 400 || r.status === 404 ? T.s_no_video : "", true);
-          const title = cleanTitle(String((await r.json()).title || ""));
+          if (raw === null) return say(T.s_no_video, true);
+          if (raw === undefined) {
+            const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id),
+              { signal: AbortSignal.timeout(5000) });
+            if (n !== lookup) return;
+            if (!r.ok) return say(r.status === 400 || r.status === 404 ? T.s_no_video : "", true);
+            raw = (await r.json()).title;
+          }
+          const title = cleanTitle(String(raw || ""));
           if (n !== lookup) return;
           if (title && (!t.value.trim() || t.value === autoTitle)) {
             t.value = autoTitle = title;
