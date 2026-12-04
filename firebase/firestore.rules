@@ -40,8 +40,9 @@ service cloud.firestore {
 
     // The common swear words, Russian and English (the page checks more thoroughly,
     // with disguises like x.у.й; this stops the plain ones sent around the page).
+    // (?i), not lower(): lower() leaves Cyrillic capitals as they are.
     function isRude(v) {
-      return v.lower().matches('(?s).*(х[уy][йеёяию]|пи[зс]д|(^|[^а-я])(вы)?бля($|[^а-я]|[дтх])|(^|[^а-я])су(ка|ки|ку|кой)($|[^а-я])|(^|[^а-я])(за|на|вы|у|по|от|раз|долбо)?[её]б(а|и|ну|л|ан|ёт|ет|ыв|о|$|[^а-я])|(^|[^а-я])су(чк|чар)|(^|[^а-я])говн|(^|[^а-я])жоп|(^|[^а-я])дроч|(^|[^а-я])педик|(^|[^а-я])срак|(^|[^а-я])(на|по)?хер(н[яюеиё]|а|$|[^а-я])|(^|[^а-я])манд(а|у|ой|ы)($|[^а-я])|(^|[^а-я])п[еи]д[оа]р|мудак|мудил|залуп|шлюх|гандон|f+u+ck|(^|[^a-z])f+u+k+(ed|er|ing|s)?($|[^a-z])|(^|[^a-z])shit([^a]|$)|(bull|horse|dip)shit|whore|(^|[^a-z])slut|bitch|bastard|(^|[^a-z])pussy($|[^c])|(^|[^a-z])cocks?(sucker)?($|[^a-z])|(^|[^a-z])cunt|asshole|motherf|nigg|dickhead).*');
+      return v.matches('(?si).*(х[уy][йеёяию]|пи[зс]д|(^|[^а-я])(вы)?бля($|[^а-я]|[дтх])|(^|[^а-я])су(ка|ки|ку|кой)($|[^а-я])|(^|[^а-я])(за|на|вы|у|по|от|раз|долбо)?[её]б(а|и|ну|л|ан|ёт|ет|ыв|о|$|[^а-я])|(^|[^а-я])су(чк|чар)|(^|[^а-я])говн|(^|[^а-я])жоп|(^|[^а-я])дроч|(^|[^а-я])педик|(^|[^а-я])срак|(^|[^а-я])(на|по)?хер(н[яюеиё]|а|$|[^а-я])|(^|[^а-я])манд(а|у|ой|ы)($|[^а-я])|(^|[^а-я])п[еи]д[оа]р|мудак|мудил|залуп|шлюх|гандон|f+u+ck|(^|[^a-z])f+u+k+(ed|er|ing|s)?($|[^a-z])|(^|[^a-z])shit([^a]|$)|(bull|horse|dip)shit|whore|(^|[^a-z])slut|bitch|bastard|(^|[^a-z])pussy($|[^c])|(^|[^a-z])cocks?(sucker)?($|[^a-z])|(^|[^a-z])cunt|asshole|motherf|nigg|dickhead).*');
     }
 
     function isText(v, max) {
