@@ -90,6 +90,10 @@ this:
    `npx firebase-tools login` (as the choir's account), then
    `npx firebase-tools deploy --only firestore:rules` (`firebase.json` and
    `.firebaserc` point it at the file and the project).
+   Since then the rules are released by `.github/workflows/rules.yml` when
+   they change on `main`, after `firebase/rules.py` checks them on the real
+   Rules engine (pull requests that change them get the check only). By hand:
+   `python3 firebase/rules.py test` or `deploy` (uses your `firebase login`).
    Hosts: in the Data tab, start a collection `hosts` and add one document
    per host, its id the host's Google e-mail address (no fields needed).
 4. Project settings → Your apps → Web app (`</>`); copy the config values
@@ -184,7 +188,8 @@ One-time setup, as the choir's account:
    `npx firebase-tools hosting:sites:create singing-in-seattle`.
 2. Google Cloud console → IAM & Admin → Service accounts → Create: name
    `github-preview`, roles **Firebase Hosting Admin**, **API Keys Viewer**
-   and **Cloud Run Viewer**. Then the account → Keys → Add key → JSON.
+   and **Cloud Run Viewer**, and **Firebase Rules Admin** for releasing the
+   Firestore rules (`rules.yml`). Then the account → Keys → Add key → JSON.
 3. Put the whole JSON file into the repository secret
    `FIREBASE_SERVICE_ACCOUNT`
    (`gh secret set FIREBASE_SERVICE_ACCOUNT < key.json`), and delete the file.

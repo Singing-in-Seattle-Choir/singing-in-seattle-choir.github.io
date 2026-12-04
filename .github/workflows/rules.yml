@@ -1,0 +1,43 @@
+name: Firestore rules
+
+# Checks firebase/firestore.rules on the real Rules engine (firebase/rules.py)
+# in pull requests that change them, and releases them once they are on main.
+# Uses the FIREBASE_SERVICE_ACCOUNT secret (as pr-preview does); that service
+# account needs the Firebase Rules Admin role, see README.
+
+on:
+  push:
+    branches: [main]
+    paths: [firebase/firestore.rules, firebase/rules.py, .github/workflows/rules.yml]
+  pull_request:
+    paths: [firebase/firestore.rules, firebase/rules.py, .github/workflows/rules.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rules-${{ github.event.pull_request.number || github.ref }}
+  # Never stop a release half way; a newer push waits for it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  rules:
+    # PRs from forks don't get the secret.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Credentials
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          pip install --quiet google-auth requests
+      - name: Test
+        if: github.event_name == 'pull_request'
+        run: python3 firebase/rules.py test
+      - name: Test and release
+        if: github.event_name != 'pull_request'
+        run: python3 firebase/rules.py deploy
