@@ -5,7 +5,10 @@
   --fill: #D2B062; --fill-hi: #EBD49A; --on-fill: #0B1833;
   --paper: #F4F1EA; --on-paper: #0B1833; --paper-accent: #8A5A00;
   color-scheme: dark;
-  --serif: 'DM Serif Display', Georgia, serif;
+  /* DM Serif Display has no Cyrillic; Russian letters fall through to
+     Source Serif 4, the design it was drawn from, loaded only as its bold
+     display cut so it matches DM's weight at the headings' font-weight 400. */
+  --serif: 'DM Serif Display', 'Source Serif 4', Georgia, serif;
 }
 /* Light theme: follows the system unless the visitor picked one (data-theme on <html>). */
 @media (prefers-color-scheme: light) {
@@ -418,5 +421,3 @@ nav.main .switches { margin-left: -16px; }
 .mobile-actions .lang-switch { display: none; }
 .menu .panel a.lang { color: var(--gold); font-weight: 500; font-size: 16px; }
 
-/* Russian pages: DM Serif Display has no Cyrillic, so headings use Playfair Display. */
-:root:lang(ru) { --serif: 'Playfair Display', Georgia, serif; }
