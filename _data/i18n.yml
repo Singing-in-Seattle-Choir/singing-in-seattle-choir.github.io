@@ -55,7 +55,7 @@ en:
   events_lead: Concerts, community performances and celebrations around Bellevue and the Eastside.
   upcoming_label: Upcoming
   upcoming_title: Upcoming events
-  no_upcoming: 'No upcoming events are scheduled right now. Follow us on <a href="https://www.facebook.com/profile.php?id=61584344495662" target="_blank" rel="noopener">Facebook</a> or <a href="https://www.instagram.com/singinginseattle/" target="_blank" rel="noopener">Instagram</a> to hear about the next one.'
+  no_upcoming: 'No upcoming events are scheduled right now. Follow us on <a href="https://www.facebook.com/singinginseattle" target="_blank" rel="noopener">Facebook</a> or <a href="https://www.instagram.com/singinginseattle/" target="_blank" rel="noopener">Instagram</a> to hear about the next one.'
   archive: Archive
   watch_youtube: Watch past performances on YouTube
 
@@ -112,6 +112,6 @@ ru:
   events_lead: Концерты, выступления на праздниках и фестивалях в Белвью и Истсайде.
   upcoming_label: Скоро
   upcoming_title: Ближайшие выступления
-  no_upcoming: 'Сейчас запланированных выступлений нет. Следите за нами в <a href="https://www.facebook.com/profile.php?id=61584344495662" target="_blank" rel="noopener">Facebook</a> или <a href="https://www.instagram.com/singinginseattle/" target="_blank" rel="noopener">Instagram</a>, чтобы узнать о следующем.'
+  no_upcoming: 'Сейчас запланированных выступлений нет. Следите за нами в <a href="https://www.facebook.com/singinginseattle" target="_blank" rel="noopener">Facebook</a> или <a href="https://www.instagram.com/singinginseattle/" target="_blank" rel="noopener">Instagram</a>, чтобы узнать о следующем.'
   archive: Архив
   watch_youtube: Наши выступления на YouTube
