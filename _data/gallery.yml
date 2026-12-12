@@ -1,0 +1,147 @@
+# Photo albums for the Gallery page (gallery.html, ru/gallery.html).
+# One entry per shared Google Photos album, newest first.
+#   month: YYYY-MM (groups the album under its year; shown when there is no title)
+#   title: optional album name
+#   url:   the album's share link (anyone with the link can view)
+#   cover: the album's preview image (og:image of the share page, without the =w... size suffix)
+#   items: number of photos and videos, shown under the title
+- month: "2026-09"
+  url: https://photos.google.com/share/AF1QipP0k00r8pGWJsxypG82xvoMlehp4KBUQoqhxSjO0Now6O_nTS61OjFxUiBvO5zAlQ?key=cGJteWMzczh2SE9CcWxSMjVLcjhvV2VzUHBPS3Z3
+  cover: https://lh3.googleusercontent.com/pw/AP1GczOIsxVnLf0cyYPS_Nvpyb1-d_4uEcEEO6-_jpnq5Er1U3vFblm394WO8MwLa7SSCkF3T8zzcNr23dKgHlFeMet_HYNVTIKLPtj7eTXNc7LR2zklmLs
+  items: 51
+- month: "2026-06"
+  title: "Вечеринка хора"
+  url: https://photos.google.com/share/AF1QipN0DM28B5KjuJMLwKTQ5i-SY0vAdF5H3E47HtQvZMwxf19dV0xFkyVu_YtNQF0lnQ?key=a2pBQXdYUi1Mc2ZFVWFkMnMydDU1LXQ4em04QkVn
+  cover: https://lh3.googleusercontent.com/pw/AP1GczOyumnkG81a2kqRuKSiGyZuik5JPjQsOVZMNfMa6pv0jqTp8p1BhCsvZPbSEpUSmlLFCzQW8-aVvj_QlFOPu4kpMkb1DfII4hRbjHrOFjyzlO9kbbM
+  items: 109
+- month: "2026-06"
+  title: "Around the World Concert"
+  url: https://photos.google.com/share/AF1QipMLnBlopvTUS4R_QSlEb9MZmXjlKd8HZaPcFG4hW0WDp0QPz1zoskm4Flqs21Twhw?key=Z01BOVhrQWxLaUlNazZkeGZER2ZJWFRWQUJxNTNn
+  cover: https://lh3.googleusercontent.com/pw/AP1GczOf2aQOec5kb4IOcWYvP2rHDjAY_yGNsbvlsmkt6QVf9yXnW2oeDiDk65QTyS3lLQneraT4bEKzHd4hw7xhj8bhK4tyFAH1iPG3nS0xTkaBlHqf_KY
+  items: 29
+- month: "2026-05"
+  title: "Arts Explosion"
+  url: https://photos.google.com/share/AF1QipNJgE9idEBw2P2YGyNdCvkXk23Lj7Axwitx24WKFZf4YzOfC1h3PCAyMGHR91I7IQ?key=bHB6M09wM1lNMV9iQWxxTW1HRlVnMFZGdUJPOUZ3
+  cover: https://lh3.googleusercontent.com/pw/AP1GczNPiUjknsh3pm6ic4q7RsljsnJSJkQmkW1yZ6mBBRb9ej1m9pOFG9210pgsM_ifi4byeowwBgHA1rurlc2ALm28GY-J6POfwjyDGFvtT4nkxtzArwM
+  items: 66
+- month: "2026-03"
+  title: "Nauryz Celebration"
+  url: https://photos.google.com/share/AF1QipNMjj3P1ahu-XdTxaW1DpuL0u4AyJLvG_GH9Hyj-ElriU7g-Qv8GVcv9NqayyLeYQ?key=ZWFzLVBGamJvb2F0dl9JMmlkSlhIT1ZHbXpwZ3pB
+  cover: https://lh3.googleusercontent.com/pw/AP1GczN4Y64_r1r57zsstCz5P7maCFI8fjiIGxRtLSIV_VNzUoekqiyEaM8q1E3_yKfh7nUsix1J6uo9zRxv9KErRqPfvoLDLhxcAfAdB9PFiZw8dxI5wdA
+  items: 15
+- month: "2026-03"
+  url: https://photos.google.com/share/AF1QipNNW02dpnuYUuRs9tUosDNqGNOFE3ysvq-H8R0LJbnIQve8uZ_icI7mXFEPE84WIw?key=WW9Pb0xkWl9WbWM3NXFzeXgweFZDS3g0UmlKS093
+  cover: https://lh3.googleusercontent.com/pw/AP1GczNJOYgl8yOHb7rYWp341hZctc9qkidQNxO24nTI8hkbgEe5S2BFW2yC4I2y2p5zJdzsgFmI_30LRTJ9jXNiGCX6Lgvg1-nddZDgtuZT4XjpHbGE4XA
+  items: 131
+- month: "2026-02"
+  url: https://photos.google.com/share/AF1QipPFNsmnZbAn4SRf9t0aZpm3XoSf9EBJaza3nuOZ2flhB7WphC4z6ZHzvXeP_Onq_g?key=ZVpIckNTak80WlgtTTNnNGJsUnJlUG5ZRWxTS2JB
+  cover: https://lh3.googleusercontent.com/pw/AP1GczPwF4Jj5O1ur9ULgVWt6brkbGY6EfYfsWn9Qq9g1Z-WwZ1u8Rq-HKLhgpWoGCzFl2Xz48huB3KHql0IE0hnAMkdLk-6Wv8EfnqWNW4HzCChl9Olddo
+  items: 27
+- month: "2025-12"
+  title: "Headshots"
+  url: https://photos.google.com/share/AF1QipOB5SnlUvf1bqIUqj6T3au0eeVS22AvWz4Q5veBR-1bmrIC19uE7feOffiT5ym-kA?key=ZUdpcG9zZUlDZ1ZBcFhSa3hRNVdqeVVkU3ZTaFln
+  cover: https://lh3.googleusercontent.com/pw/AP1GczMf8YqLv_IiqDzdQ92lKRCMOtBIWU_LIowxMJWnWckcofSYogyXENpdlbTo3o0dFBnJnmOuciAkX7c6xTkNC1Ar1s266BzOAiWK0wy8FhkGrAP6iw
+  items: 41
+- month: "2025-12"
+  title: "Group"
+  url: https://photos.google.com/share/AF1QipNwCYAUhoYifkuXkyzinHp15Zglra-RG0gzBt6je3mrzjOvdKPz3Asl1po1IyyFwg?key=alRnSlJnUF9RTVd3VmZYV1VIQVNRS01za3BzYmRR
+  cover: https://lh3.googleusercontent.com/pw/AP1GczNLK3YVXnENfhCJ63tmX-_845zTBOCOv_8kfiVCNik2U_MYRh2nqzZFYuVOwcS5sWUF67i43SW2ednTuBcOVCe9a8Ci3rxoK2XqKadkrT7bzasQPA
+  items: 9
+- month: "2025-12"
+  title: "Feeling Good!"
+  url: https://photos.google.com/share/AF1QipNCc-Ravy0nAgmSEM6PnhX1h7_hqwAnWD8yfVvejSh2RJIpaJbsjWzKb4env7VG3w?key=WTVXRmFJZVJsaW92ZzVkNDdYVGVvYmhfU00tS2t3
+  cover: https://lh3.googleusercontent.com/pw/AP1GczPj_ajMD4N414E9mkUb4Wxs1Fkd35BhYtqySD6Z2dmLk4VQP6uw0GSGi6SVsEFxoVHyavpIkcla-uplMkkoXIz1bOam-rOhLWmz50aPYct3ckLMC_g
+  items: 40
+- month: "2025-09"
+  url: https://photos.google.com/share/AF1QipP608ctDAYpXmQMN_jiqNL-vZPnmfudKykHt2GrkOcSnV3syLr-Z5_uIrBqW8Au5Q?key=X19GRDJjdlZaVURPRmR4OWZuMUg2NjBrOU1fOUx3
+  cover: https://lh3.googleusercontent.com/pw/AP1GczMcPW7ASX_haQ_mK352V-ZXOqpPgaUuZ_dbEUK7yUVraj05YLLvY4Db2KzVCuYqxDword_z_WL_uOr7SRTf-XMBtSCirQhLYwtI6V85Ck4Vjh7OK3M
+  items: 21
+- month: "2025-08"
+  title: "WAgant"
+  url: https://photos.google.com/share/AF1QipP8HIkjom6GttQLEfwjxgf9-Umrzp-pSmtV1skGboXkG2h7gHTVIjkFWCozRQo77w?key=a2J2ZGVNNkpRcGdnRm11MkJDUmFydHA0cGFTelF3
+  cover: https://lh3.googleusercontent.com/pw/AP1GczPONFbKicp8rvpTP6pjDMXRTDUyJRmHZ6sErEtaLYWEJ_7vIlXt-jOC7HSWJyqEBlHpCqY5SOaR6tSKHYRHYw2Ig8NKhMuZ0Ji-9s_B0Ajhi_3M9pU
+  items: 34
+- month: "2025-06"
+  url: https://photos.google.com/share/AF1QipPE6Lpxqf6NmkGRgURKFeZcNXIaPyMTMrivXropO_y0VOMoFpHBHX8bVG5cU58sNQ?key=OUJSODVlbU5DdUp6MnhKYXVfYlY5UjZBSmFGSUd3
+  cover: https://lh3.googleusercontent.com/pw/AP1GczMCxFeIhoOd6onF9g769Ad8ww1K13CUtFHqqn8YPjzVWpetMTCoCtyD6UP4ygEVi1xRWiPSe8F-kV8KenXnKCjNNXrDXST_SIIMDEni1ju0y8u75Ks
+  items: 11
+- month: "2025-05"
+  title: "I Love Rock'n'Roll"
+  url: https://photos.google.com/share/AF1QipOH7W1Z-Q7YXULxgwGQNG9igzKZi9b_0x9C-nF7-DcgN97iwhsqQHFinarD6t5MXQ?key=QmZWdmpEWTB1dUF4MWpJNnlIdDFPX0xfcWI3SHlB
+  cover: https://lh3.googleusercontent.com/pw/AP1GczNIMePovGil6Ecw9SIJbRAShBTxx8jhPZIPHVxokkNGGoqMPqGVNtoMadGxyEbZWVnRkjd63ZSxV-o7qbZZCKWIWCax1FBpSb7uqk00-VC3X3lfAts
+  items: 70
+- month: "2025-05"
+  title: "Art Explosion"
+  url: https://photos.google.com/share/AF1QipNBiVXvTm2rTq_IgqK-Jbt_DbZ2_nNYBVWoFtN4wShmalo71Jm6kZcW6JIt4Lc9kQ?key=b21HM0RDSWFtSFFIY3E3U3lkcmxqNVlPWEFoRGNR
+  cover: https://lh3.googleusercontent.com/pw/AP1GczNqhI2e3Z8edDtBas5E1e-toze82HUrMCV5_CY5eo0bdvd_G8xYl9WDDsvZXDXg2Uq_WsFVMmk3f1kcpZ0If6vMOx0kkJzrn8cjRMsHokzNnJ5iEuE
+  items: 56
+- month: "2025-03"
+  url: https://photos.google.com/share/AF1QipOivMP4bXvb0XvJLTBunhqYF_IJiOdxVISSoQv47QMQK0kT0VUva1g3KA1HX5p5GQ?key=WlhFMFJmbi15YnhaY1JCaERsQXlQeFpxM0FLWWNB
+  cover: https://lh3.googleusercontent.com/pw/AP1GczPobF2DrAC2WAAwDlR0qNS7S3IZ8QhC5rXWqW72SF8AmQhP8DcJlQNa5r871pSbcnrEdpQjmro4-KWdIlVCUzn9xjToStqKobuemz2gPKYlpzHXuMM
+  items: 22
+- month: "2025-01"
+  url: https://photos.google.com/share/AF1QipPBvWSeyT-eEi0Pu-Z0Bclw5RBOA2UYd6_FzAyBU053S03Op_sWXiN-m6YQbc0EQQ?key=OXFHOUlUYmZVSXVPQzAtNHFaejgtOGZ2N0tjcUVR
+  cover: https://lh3.googleusercontent.com/pw/AP1GczN8YGTLFXJCGmUFL_UVDw3K4zmCrQdKu9xn6zz7_baFTFuZMuZcykduCHj3gATtTe7QvLx7TbjLauVp-cU1OjfEUp9jUOeqzKx4J3fAZQADse6c-RI
+  items: 8
+- month: "2024-12"
+  url: https://photos.google.com/share/AF1QipPBRJj2-K60dhHcoRRFy5KEll5MMSuGSUhIjMSykIwE7JEJNZhlIQ_SGPjP1xModA?key=VThxOVRHSWQ4NDZoMG5fRmItQkpTNXRPZFBQZDJR
+  cover: https://lh3.googleusercontent.com/pw/AP1GczMRC4w4sN3deUhmVrCHz-Ay_IG0qJ8NEBTevQFsCdILgfHpuOjCK8GniEMH4N6QACrD0JlNEpFOZdTjROcbQtVHhpmNHpDDOa8tt-aoLV2xykEi248
+  items: 37
+- month: "2024-08"
+  title: "Wagant"
+  url: https://photos.google.com/share/AF1QipNhqwA7jg_ODjs3M9eU1vAljFI66QK--Z78jX05CVFDxqZrL3Y_4j8f0mMFjTTVWA?key=N09ETkVYbVFiN085UjNpV245WG5UT2JSQ0NGTUp3
+  cover: https://lh3.googleusercontent.com/pw/AP1GczMOfO4lY60tS8MKrLAiGVo-2iIZ3f2JPkXRFKcrc-H9rdAWt8qKPhpN4q8130LNlfKxMrwkpGfBQQqsIDBfcUFLt8yWO7XOX-ZqpdeWa_GUl2HTiL4
+  items: 10
+- month: "2024-06"
+  title: "Летний Концерт"
+  url: https://photos.google.com/share/AF1QipP1C_-hxseLYbHRJO0yISCe0YsjNC0kWE8TdJFXb0WGxGlqewzO-pYVBg5UYl9S4Q?key=Um5BaTNWY2ROTE51OHNPdkR5THZQNTBvRmNGYjRR
+  cover: https://lh3.googleusercontent.com/pw/AP1GczPrhrgRTLP1nz5kKrLc0E-BmTlbGuoStCAO2bDsG4M4OUSDkjCuNoJoHd4pe31pYseRUkMzLL2nqjAP37NcagCiC7cvf8BDRpi13v0Ah0JIwoBJOd4
+  items: 23
+- month: "2024-06"
+  title: "Art Explosion"
+  url: https://photos.google.com/share/AF1QipN2c6aUij_XLIPV1el9RqI5fmO0CG8JEEXrUL4yEzO3obB2iMPgPdR1vo-18IdOPA?key=SUllYjFHaWE2cHpSTHFGOTM5VFFTMXJxMGZHOEdR
+  cover: https://lh3.googleusercontent.com/pw/AP1GczMOzBKW__ipBF1hbEVBxs-8pNXTe_twY5jR0YU2rXeAOBWHdwiC7I11R6gXknMuqiuPMDIYoo53EYGM_U1JR50xV6DnDszUBLnS1U3-pBOczBICOE4
+  items: 24
+- month: "2024-03"
+  url: https://photos.google.com/share/AF1QipO8WUTlsC_GMerxGo31tlnlxgGO5D_jwpL4kf1wuaGAh_Y8UrgOBfBsV0d54Uae0A?key=ZXM2ZEk5ZnpfLUVkUVVUVndya0VMaVZmeW5yZ0xR
+  cover: https://lh3.googleusercontent.com/pw/AP1GczPV6gFVNmbbo5_A-gdcZVyJ6CTucJbA5ER2JQuNLwN6qH6iy17rufE3b0uM6EMCNmcpNHOA64ep5ah_IgMt-OKWrpHAeCwRo1yVdgJQbnrWs4bRFRU
+  items: 17
+- month: "2023-12"
+  url: https://photos.google.com/share/AF1QipPIY1xMOlB4nUaMMQhmL91v-Kfa2499zA61oiG9w_EQTEkz0Z2WUtcUAcwL4c_Gvw?key=ZkJwTUsxc1lCUTl2THJybmdCYi1CX0VSWGI4NzBB
+  cover: https://lh3.googleusercontent.com/pw/AP1GczO3RpoflGPG_vxialcUAgd6XYM7wwuaIQ-e2ci6rY3J2DNOAkRCjSA8YpCiltdQrxqHFtS_XLw051QkFxXmJbkzF-FuxP97iM_sFEwx2W6R7JR0PqA
+  items: 50
+- month: "2023-10"
+  title: "Olya's baby shower"
+  url: https://photos.google.com/share/AF1QipOGqVj6dpg9_Q9gqJibDhJEQnYnKbWoPJLPp2BdLnBaFwpsfC2d0QIMfUQoMcDeHg?key=aFBPNEltdDVESEgyWE0wU1BXeUdBeDktbGJSYlZn
+  cover: https://lh3.googleusercontent.com/pw/AP1GczPA6E1T2dYHRsIq5b4Rz7s2m1l70gZaJeIh_jnaIEejgsg9RI3As166wlPWbhGDuFW-x9sZxtxWb247JSp3kaAyH9e-iHT_OrEQsQuEFBCNKfY1tn8
+  items: 9
+- month: "2023-08"
+  title: "Wagant"
+  url: https://photos.google.com/share/AF1QipMM_Gs-PuPydmiTNPUIeM9QVBLppO1ozV68Eq0_bCXEQuvF-cEofMawZtTvp21SWQ?key=QjFNekJXY3YweHFlbUdDaEEyNnR4RUkySmVVWUFB
+  cover: https://lh3.googleusercontent.com/pw/AP1GczP6AE55FqTiBIGs2h7S8N60CAupMV1vN6YpFypikkDrImPRAFy8Grvuwnaj4m-SQ5BnFrH_Fy21iDBRAlvVp7fYnz8Y_HTFM8oHZG_xJoSLDu08Yow
+  items: 9
+- month: "2023-06"
+  title: "Art Explosion"
+  url: https://photos.google.com/share/AF1QipOPbLBCvjnvf6wEELQq2RVJWl-kyheb8f2PGhsgYnoNJ8IobUe3LZs-6HmOT5dmZA?key=aTRPR2E3cF84dmkxQ0dIRmFVelJaRnpleUVaYkx3
+  cover: https://lh3.googleusercontent.com/pw/AP1GczPIFbLCfYSaJyCXoxU6feyVJJwEahYN3UAg-savc3tOI5rDUD_WHNEQ_j0iGjwJ50Q6Gm2dvy_i-Z-l3zNsJyuoyKCifAD-WRYAb_wJnidDumenGts
+  items: 4
+- month: "2023-06"
+  url: https://photos.google.com/share/AF1QipO5zGNajtPljM_GVVTwECQ8Vk__GZTspfTZ1-7rgoPgY5vma-P2sOhzyYtLTgXwFg?key=T1dCSEYzN1lSM0kxTmdlcjBYZWRxVWNUeVdNMHZR
+  cover: https://lh3.googleusercontent.com/pw/AP1GczOOJ5WI40IguiQf1mbVLVekgGYqjdhSaWFneGGV_FOR4HH7-Ugo_PtdTyZcH3xWfT0k6_-V1ANx270rNnehe52BsUvm5JAN4n7OFa5iteqd5INDGdM
+  items: 13
+- month: "2023-05"
+  url: https://photos.google.com/share/AF1QipOPsA5QJj7wPVQbGd1WXorP1veF4N8TOE-SQonMgPtTJ2q8-RzsSacAMW5oyM0R2Q?key=cGdqRVphbXQwWXRldjNhRm5xejFDREZSb1V2X09B
+  cover: https://lh3.googleusercontent.com/pw/AP1GczMqZm8y8k8VyvHTL2ROKRUEam76p30VmssFULCeu4E-gHOxKh4fmjyH7Kdce0l5_-RGnz6slLna8-3nRPffYWV-rFeg_rTK2S0v9zPHgeMHqcbfcKU
+  items: 19
+- month: "2023-03"
+  url: https://photos.google.com/share/AF1QipPdfQO4n-MLEXGmYqnwkDs1bpMkbF2osqz7aAhGlPbvbmfN_afUD1Hzi3MXsRa_VQ?key=eUNfWC1ZblMtay11ZjM2ei1COTBLdVZ3MDJEN3pn
+  cover: https://lh3.googleusercontent.com/pw/AP1GczP-5hiTQTPi0C0givOPI81uD0tPzzBuizynHSDXApbtPOStbtNQtv5Yc286AtcX4zZKKrgUEoRp8oYXpgVqFs-MFuiQ7VdB_s0QXNhOWjUqvWJTLfk
+  items: 9
+- month: "2022-06"
+  url: https://photos.google.com/share/AF1QipNCFYZqkH3JAUOAks8r-d1RBy6mY5PrmXCCefbyrOFqtWiUP401N5LG-twBqcGUsA?key=YmxURnV3NHgtSE9PQk9Pa3luRmJVVzJScnZxc1pB
+  cover: https://lh3.googleusercontent.com/pw/AP1GczOULEihF41uyrXpWreCYlTo4FYWW4pTt4FRstBVU83fx4oUe5N7pFHuURNVQdhuuRPH017qLiz-dn6kKlcwRNNLDIjRVudzN4mU6ei5w0GDwAGBfPE
+  items: 17
+- month: "2021-12"
+  url: https://photos.google.com/share/AF1QipMq4fF8jCYYNm7dR9HmR6gWQJ_YgjPNcjdRR1g51gzvdaXObSWqQHUNreJHwqzudA?key=bW5nN3dfMGlNVDF4d3YyRVNfVnhiX3FGNXJRdUhB
+  cover: https://lh3.googleusercontent.com/pw/AP1GczPFO7dkWU8EYeC5ghcqwxJEZkRM3zbbdOePdIiTrvZRJaDFiKAsk2O7ViecZEaYtjHzYWmmD7gonDvek5t1K0jN_IyJ9AhAmuYhG3OiTPXBTssHqaw
+  items: 18

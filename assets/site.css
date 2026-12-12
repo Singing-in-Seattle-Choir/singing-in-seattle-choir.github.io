@@ -389,6 +389,18 @@ a.title:hover { color: var(--gold-hi); }
   .gallery img { height: 150px; }
 }
 
+/* gallery page: album tiles, grouped by year */
+.albums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; }
+.album { display: flex; flex-direction: column; gap: 6px; color: var(--text); text-decoration: none; }
+.album img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: var(--card); margin-bottom: 6px; transition: transform .15s ease, border-color .15s ease; }
+.album:hover img, .album:focus-visible img { transform: translateY(-2px); border-color: var(--gold); }
+.album .name { font-family: var(--serif); font-size: 21px; line-height: 1.2; }
+.album:hover .name { color: var(--gold-hi); }
+.album .meta { font-size: 14px; color: var(--foot); }
+.albums-year h2.big { font-size: 34px; }
+@media (max-width: 1000px) { .albums { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .albums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; } .album .name { font-size: 18px; } .album .meta { font-size: 13px; } }
+
 /* light theme: artwork and theme switch */
 .logo-light { display: none; }
 @media (prefers-color-scheme: light) {

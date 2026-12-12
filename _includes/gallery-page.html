@@ -1,0 +1,30 @@
+{%- include lang.html -%}
+{%- comment -%}
+  The Gallery page: every album in _data/gallery.yml, grouped by year,
+  newest first. Each tile links to the album in Google Photos.
+{%- endcomment -%}
+    <section class="page-hero">
+      <span class="eyebrow">{{ t.gallery_eyebrow }}</span>
+      <h1>{{ t.gallery_h1 }}</h1>
+      <p class="lead">{{ t.gallery_lead }}</p>
+    </section>
+
+{%- assign albums = site.data.gallery | sort: "month" | reverse -%}
+{%- assign years = "" | split: "" -%}
+{%- for a in albums -%}{%- assign y = a.month | slice: 0, 4 -%}{%- unless years contains y -%}{%- assign years = years | push: y -%}{%- endunless -%}{%- endfor %}
+{% for y in years %}
+    <section class="section albums-year" aria-labelledby="y{{ y }}">
+      <h2 class="big" id="y{{ y }}">{{ y }}</h2>
+      <div class="albums">
+        {%- for a in albums -%}{%- assign ay = a.month | slice: 0, 4 -%}{%- if ay == y -%}
+        {%- assign m = a.month | slice: 5, 2 | plus: 0 | minus: 1 -%}
+        {%- assign when = t.months[m] | append: " " | append: y %}
+        <a class="album" href="{{ a.url }}" target="_blank" rel="noopener">
+          <img src="{{ a.cover }}=w640-h480-c" alt="" loading="lazy" referrerpolicy="no-referrer">
+          <span class="name">{{ a.title | default: when }}</span>
+          <span class="meta">{% if a.title %}{{ when }} · {% endif %}{{ a.items }} {{ t.gallery_items }}</span>
+        </a>
+        {%- endif -%}{%- endfor %}
+      </div>
+    </section>
+{% endfor %}

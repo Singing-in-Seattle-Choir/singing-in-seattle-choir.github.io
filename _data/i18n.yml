@@ -58,6 +58,13 @@ en:
   no_upcoming: 'No upcoming events are scheduled right now. Follow us on <a href="https://www.facebook.com/singinginseattle" target="_blank" rel="noopener">Facebook</a> or <a href="https://www.instagram.com/singinginseattle/" target="_blank" rel="noopener">Instagram</a> to hear about the next one.'
   archive: Archive
   watch_youtube: Watch past performances on YouTube
+  gallery: Gallery
+  gallery_eyebrow: Gallery
+  gallery_h1: "Our <em>photo albums</em>"
+  gallery_lead: "Concerts, rehearsals, parties and trips: every choir album in one place. Albums open in Google Photos."
+  gallery_items: photos &amp; videos
+  gallery_open: Open album
+  months: [January, February, March, April, May, June, July, August, September, October, November, December]
 
 ru:
   site_name: Singing in Seattle Choir
@@ -115,3 +122,10 @@ ru:
   no_upcoming: 'Сейчас запланированных выступлений нет. Следите за нами в <a href="https://www.facebook.com/singinginseattle" target="_blank" rel="noopener">Facebook</a> или <a href="https://www.instagram.com/singinginseattle/" target="_blank" rel="noopener">Instagram</a>, чтобы узнать о следующем.'
   archive: Архив
   watch_youtube: Наши выступления на YouTube
+  gallery: Галерея
+  gallery_eyebrow: Галерея
+  gallery_h1: "Наши <em>фотоальбомы</em>"
+  gallery_lead: "Концерты, репетиции, вечеринки и поездки: все альбомы хора в одном месте. Альбомы открываются в Google Фото."
+  gallery_items: фото и видео
+  gallery_open: Открыть альбом
+  months: [Январь, Февраль, Март, Апрель, Май, Июнь, Июль, Август, Сентябрь, Октябрь, Ноябрь, Декабрь]
