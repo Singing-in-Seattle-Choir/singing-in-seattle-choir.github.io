@@ -265,6 +265,8 @@
     main:has(> .k-qr:not([hidden])) > .page-hero { min-height: 0; }
     .k-qr { position: static; width: fit-content; margin-top: 24px; }
   }
+  /* Phones are for guests: no code to scan there. */
+  @media (max-width: 760px) { .k-qr { display: none; } }
   .karaoke { margin-top: 36px; display: flex; flex-direction: column; gap: 22px; }
   .karaoke [hidden] { display: none !important; }
   .karaoke button { font: inherit; cursor: pointer; }
