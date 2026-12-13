@@ -84,6 +84,7 @@ nav.main a[aria-current="page"] { color: var(--gold); border-bottom-color: var(-
 h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 33px; line-height: 1.1; }
 h1 em, .serif em { font-style: italic; color: var(--gold); }
 .lead { margin: 0; font-size: 15px; color: var(--muted); }
+.photo .karaoke { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; }
 
 .event { background: var(--card); border: 1px solid var(--gold); border-radius: 8px; padding: 22px 26px; display: flex; flex-direction: column; gap: 12px; }
 .label { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
@@ -153,6 +154,7 @@ svg.i { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentCo
   .photo .text { margin-top: 0; }
   .photo h1 { font-size: 26px; }
   .photo .lead { display: none; }
+  .photo .karaoke { padding: 9px 18px; font-size: 15px; margin-top: 0; }
   .event { padding: 14px 16px; gap: 10px; }
   .event .head { gap: 14px; align-items: flex-start; }
   .event .date { width: 68px; height: 66px; }
