@@ -129,6 +129,11 @@
   what guests see before the evening (see mode() below). {%- endcomment -%}
 {%- assign k_events = site.events | where: "karaoke", true -%}
 {%- capture k_days -%}[{% for e in k_events %}"{{ e.date | date: "%Y-%m-%d" }}"{% unless forloop.last %},{% endunless %}{% endfor %}]{%- endcapture -%}
+    <!-- On the host page: a QR code for guests (the English page; Russian speakers are sent on). -->
+    <a class="k-qr" id="k-qr" href="https://singinginseattle.org/karaoke.html" hidden>
+      <img src="{{ '/assets/karaoke-qr.svg' | relative_url }}" alt="QR code: singinginseattle.org/karaoke.html" width="180" height="180">
+      <span>singinginseattle.org/karaoke.html</span>
+    </a>
     <div class="karaoke" id="karaoke" data-strings="{{ k_strings | strip_newlines | escape }}"
       data-config="{{ k | jsonify | escape }}" data-days="{{ k_days | escape }}" data-tz="{{ site.timezone }}">
       <p class="k-msg" role="status" aria-live="polite" hidden></p>
@@ -249,6 +254,17 @@
     </div>
 
 <style>
+  main:has(> .k-qr) { position: relative; }
+  .k-qr { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 14px; border-radius: 10px; background: #fff; color: #000; text-shadow: none; text-decoration: none; font-size: 13px; }
+  .k-qr[hidden] { display: none; }
+  .k-qr img { display: block; width: 180px; height: 180px; image-rendering: pixelated; }
+  /* The code sits beside the heading, which grows to keep the boxes below clear of it. */
+  main:has(> .k-qr:not([hidden])) > .page-hero { min-height: 222px; }
+  @media (max-width: 1200px) {
+    main:has(> .k-qr:not([hidden])) > .page-hero { min-height: 0; }
+    .k-qr { position: static; width: fit-content; margin-top: 24px; }
+  }
   .karaoke { margin-top: 36px; display: flex; flex-direction: column; gap: 22px; }
   .karaoke [hidden] { display: none !important; }
   .karaoke button { font: inherit; cursor: pointer; }
@@ -1135,6 +1151,7 @@
     // ---- host ----
     function showHost() {
       $("k-host").hidden = !isHostPage;
+      $("k-qr").hidden = !isHostPage;
       const google = !!user && !user.isAnonymous;
       $("k-signin").hidden = google;
       $("k-signout-row").hidden = !google;
