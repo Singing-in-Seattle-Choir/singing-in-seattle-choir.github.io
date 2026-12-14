@@ -85,6 +85,7 @@ h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 33px; li
 h1 em, .serif em { font-style: italic; color: var(--gold); }
 .lead { margin: 0; font-size: 15px; color: var(--muted); }
 .photo .karaoke { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; }
+.photo .karaoke[hidden] { display: none; }
 
 .event { background: var(--card); border: 1px solid var(--gold); border-radius: 8px; padding: 22px 26px; display: flex; flex-direction: column; gap: 12px; }
 .label { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }

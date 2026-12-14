@@ -1,0 +1,25 @@
+{%- comment -%} The home page's karaoke sign-up button (include.href, include.label): shown only
+  while sign-up is open, in the hours the host sets (karaoke/settings in Firestore, which
+  anyone may read; the REST API, so no Firebase SDK on the home page). {%- endcomment -%}
+          <a class="btn btn-gold karaoke" id="karaoke-btn" href="{{ include.href | relative_url }}" hidden><svg class="i"><use href="#i-mic"/></svg>{{ include.label }}</a>
+{%- assign f = site.karaoke.firebase %}
+{%- if f.projectId and f.apiKey %}
+          <script>
+            (function () {
+              var b = document.getElementById("karaoke-btn");
+              fetch("https://firestore.googleapis.com/v1/projects/{{ f.projectId }}/databases/(default)/documents/karaoke/settings?key={{ f.apiKey }}")
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                  var v = (d && d.fields) || {},
+                    from = Date.parse(v.opensAt && v.opensAt.timestampValue),
+                    to = Date.parse(v.closesAt && v.closesAt.timestampValue);
+                  if (!(from < to)) return;
+                  function show() { var now = Date.now(); b.hidden = !(now >= from && now < to); }
+                  show();
+                  // A page left open shows the button when sign-up opens and hides it when it closes.
+                  [from, to].forEach(function (t) { var ms = t - Date.now(); if (ms > 0 && ms < 0x7fffffff) setTimeout(show, ms); });
+                })
+                .catch(function () {});
+            })();
+          </script>
+{%- endif %}
