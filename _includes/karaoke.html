@@ -598,16 +598,20 @@
     // Seconds until this phone may add another song: while sign-up is open (or not
     // known yet, right after a reload) one every few minutes; otherwise no wait.
     // The time is in localStorage, so it holds across tabs and reloads.
-    const addWait = () => (settingsKnown && phase() !== "open") ? 0
+    // The host page has no wait: the host adds songs for other people.
+    const addWait = () => isHostPage || (settingsKnown && phase() !== "open") ? 0
       : Math.max(0, Math.ceil((Number(store.get("s_wait") || 0) - Date.now()) / 1000));
     let user = null, isHost = false, open = null, busy = false;
     // Our own entries: the rules let a guest sign up only under their own uid.
-    const isMine = (s) => !!user && !!s.uid && s.uid === user.uid;
-    let waitUntil = Number(store.get("wait") || 0);
+    // The host page has none: its screen is shown to everyone, and the host signs
+    // up other people.
+    const isMine = (s) => !isHostPage && !!user && !!s.uid && s.uid === user.uid;
+    // (The host page signs up other people: no wait, and it doesn't remember a name.)
+    let waitUntil = isHostPage ? 0 : Number(store.get("wait") || 0);
 
     const nameInput = $("k-name"), sheet = $("k-sheet");
-    nameInput.value = store.get("name") || "";
-    nameInput.addEventListener("input", () => store.set("name", nameInput.value.trim()));
+    nameInput.value = isHostPage ? "" : store.get("name") || "";
+    nameInput.addEventListener("input", () => { if (!isHostPage) store.set("name", nameInput.value.trim()); });
     $("k-search").addEventListener("input", render);
 
     loadSongs().then((s) => { songs = s; render(); loadDurations(); }, (e) => { console.error(e); songsFailed = true; msg(T.songs_error, true); });
@@ -786,7 +790,7 @@
             store.set("s_last", r.title);
             // While sign-up is open: one new song per phone every 5 minutes (before the
             // evening, guests may add several in a row; the server allows 10 a day).
-            store.set("s_wait", phase() === "open" ? Date.now() + COOLDOWN * 1000 : 0);
+            if (!isHostPage) store.set("s_wait", phase() === "open" ? Date.now() + COOLDOWN * 1000 : 0);
             showAdded(fmt(T.s_ok, { title: r.title }));
             render();
           } else say(fmt(T["s_" + r.error] || T.s_error, { n: r.limit, title: r.title }), true);
@@ -823,7 +827,7 @@
       more.addEventListener("click", () => showAdded(""));
       // After a reload, keep the thank-you up while the timer is still running.
       // (Later, once the rest of start() has set up the sign-up hours that phase() reads.)
-      if (Number(store.get("s_wait") || 0) > Date.now() && store.get("s_last"))
+      if (!isHostPage && Number(store.get("s_wait") || 0) > Date.now() && store.get("s_last"))
         setTimeout(() => showAdded(fmt(T.s_ok, { title: store.get("s_last") }), true));
     }
 
@@ -1109,12 +1113,21 @@
       if (!name) { sheetError(T.need_name); nameInput.focus(); return; }
       if (isRude(name)) { sheetError(T.rude_name); nameInput.focus(); nameInput.select(); return; }
       if (busy || !user) return;
-      store.set("name", name);
+      if (!isHostPage) store.set("name", name);
       busy = true; sheetError(""); msg("");
       $("k-sheet-ok").disabled = true;
       let id;
       try { id = await songId(title); } catch (e) { busy = false; $("k-sheet-ok").disabled = false; console.error(e); sheetError(T.error); return; }
       try {
+        if (isHost) {
+          // The host signs up someone else: no uid, no stamp, no wait, and the
+          // name field is left empty for the next singer.
+          await bookSong(id, { song: title, name, createdAt: fs.serverTimestamp(), status: "queued" });
+          nameInput.value = "";
+          busy = false; open = null; closeSheet();
+          render(); tick();
+          return;
+        }
         // One write: the song, and this phone's "last sign-up" stamp (the server allows it once per 5 min).
         await bookSong(id, { song: title, name, createdAt: fs.serverTimestamp(), status: "queued", uid: user.uid },
           (tx) => tx.set(fs.doc(db, "devices", user.uid), { last: fs.serverTimestamp(), song: id }));
