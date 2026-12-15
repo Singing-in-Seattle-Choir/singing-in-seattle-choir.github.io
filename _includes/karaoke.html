@@ -21,7 +21,6 @@
   "lead_collect": "После концерта {date} будем петь караоке! Если хотите спеть песню, которой ещё нет в нашем списке, добавьте её в форму ниже ссылкой на YouTube. Только это должно быть именно караоке-исполнение или хотя бы минусовка, а не оригинальный клип.",
   "lead_collect_browse": "После концерта {date} будем петь караоке! А пока можно посмотреть, какие песни у нас есть.",
   "lead_day": "Сегодня после концерта — караоке! Запись откроется здесь, на этой странице, когда концерт закончится. А пока можно посмотреть, какие песни у нас есть.",
-  "lead_day_at": "Сегодня после концерта — караоке! Запись откроется здесь, на этой странице, в {time}. А пока можно посмотреть, какие песни у нас есть.",
   "lead_open": "Выберите песню, напишите своё имя — и она встанет в очередь. С одного телефона можно записаться на одну песню раз в 5 минут. Спетые песни до конца вечера из списка уходят.",
   "lead_none": "Сейчас караоке не планируется. Мы поём караоке после некоторых концертов; когда будет следующий, здесь можно будет предложить песни.",
   "songs_have": "Уже есть в списке",
@@ -31,10 +30,10 @@
   "not_set_up": "Запись на караоке ещё не настроена.",
   "host": "Ведущий", "sign_in": "Войти через Google", "sign_out": "Выйти", "signed_in": "Вы вошли как {email}",
   "not_host": "У этого аккаунта нет прав ведущего.",
-  "hours": "Время записи", "from": "Начало", "to": "Конец", "save": "Сохранить",
-  "open_now": "Открыть сейчас на 4 часа", "close_now": "Закрыть сейчас", "saved": "Время записи сохранено.",
-  "bad_hours": "Конец должен быть позже начала.",
-  "st_open": "Сейчас запись открыта.",
+  "hours": "Запись",
+  "open_until": "Открыть до", "open_now": "Открыть", "save": "Сохранить", "close_now": "Закрыть сейчас",
+  "open_confirm": "Сегодня нет концерта с караоке. Всё равно открыть? Нажмите ещё раз.",
+  "st_open": "Запись открыта до {time}.",
   "st_collect": "Запись закрыта. Гости видят список песен и могут добавлять новые (до дня концерта).",
   "st_collect_browse": "Запись закрыта. Гости видят список песен; добавлять новые на сайте выключено.",
   "st_day": "Запись закрыта. Сегодня концерт: гости видят список песен, новые добавить нельзя.",
@@ -81,7 +80,6 @@
   "lead_collect": "After the concert on {date} we’ll sing karaoke! If you’d like to sing a song that isn’t on our list yet, add it with the form below: a link to it on YouTube. Please make sure it’s a karaoke version, or at least a backing track, not the original video.",
   "lead_collect_browse": "After the concert on {date} we’ll sing karaoke! Meanwhile, have a look at the songs we have.",
   "lead_day": "Karaoke tonight, right after the concert! Sign-up opens here, on this page, once the concert is over. Meanwhile, have a look at the songs we have.",
-  "lead_day_at": "Karaoke tonight, right after the concert! Sign-up opens here, on this page, at {time}. Meanwhile, have a look at the songs we have.",
   "lead_open": "Pick a song, tell us your name, and it joins the queue. One song per phone every 5 minutes; songs that have been sung leave the list for the rest of the evening.",
   "lead_none": "No karaoke is planned right now. We sing karaoke after some of our concerts; when the next one is coming up, you can suggest songs here.",
   "songs_have": "Already on the list",
@@ -91,10 +89,10 @@
   "not_set_up": "Karaoke sign-up is not set up yet.",
   "host": "Host", "sign_in": "Sign in with Google", "sign_out": "Sign out", "signed_in": "Signed in as {email}",
   "not_host": "This account is not a host.",
-  "hours": "Sign-up hours", "from": "Opens", "to": "Closes", "save": "Save",
-  "open_now": "Open now for 4 hours", "close_now": "Close now", "saved": "Sign-up hours saved.",
-  "bad_hours": "The closing time must be after the opening time.",
-  "st_open": "Sign-up is open now.",
+  "hours": "Sign-up",
+  "open_until": "Open until", "open_now": "Open", "save": "Save", "close_now": "Close now",
+  "open_confirm": "There is no karaoke concert today. Open anyway? Press again.",
+  "st_open": "Sign-up is open until {time}.",
   "st_collect": "Sign-up is closed. Guests see the song list and can add new songs (until the concert day).",
   "st_collect_browse": "Sign-up is closed. Guests see the song list; adding new songs is turned off on the site.",
   "st_day": "Sign-up is closed. It’s concert day: guests see the song list, no new songs.",
@@ -224,15 +222,11 @@
           <h3 data-t="hours"></h3>
           <p class="k-state" id="k-state"></p>
           <label class="k-check"><input type="checkbox" id="k-add-songs-on"> <span data-t="add_songs"></span></label>
-          <form class="k-row" id="k-hours">
-            <label><span data-t="from"></span><input type="datetime-local" id="k-from" required></label>
-            <label><span data-t="to"></span><input type="datetime-local" id="k-to" required></label>
-            <button class="btn btn-gold" type="submit" data-t="save"></button>
-          </form>
-          <div class="k-row">
-            <button class="btn btn-outline" type="button" id="k-open-now" data-t="open_now"></button>
+          <form class="k-row" id="k-open-form">
+            <label><span data-t="open_until"></span><input type="time" id="k-until" required></label>
+            <button class="btn btn-gold" type="submit" id="k-open-now" data-t="open_now"></button>
             <button class="btn btn-outline" type="button" id="k-close-now" data-t="close_now"></button>
-          </div>
+          </form>
           <h3 data-t="add"></h3>
           <form class="k-row" id="k-add">
             <input type="text" id="k-add-name" maxlength="40">
@@ -340,6 +334,7 @@
   .k-row input, .k-row select { flex: 1 1 200px; width: auto; }
   .k-row label { flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
   .k-row label input { flex: none; width: 100%; }
+  #k-open-form label { flex: 0 1 180px; }
   .k-check { display: flex; gap: 10px; align-items: center; font-size: 15px; }
   .karaoke .k-check input { width: 20px; height: 20px; padding: 0; flex: none; accent-color: var(--gold); }
   .k-setup summary { cursor: pointer; font-size: 15px; color: var(--gold); font-weight: 600; }
@@ -865,19 +860,12 @@
         const date = new Date(nextDay() + "T12:00:00").toLocaleDateString(lang, { month: "long", day: "numeric" });
         return fmt(canAddSongs(m) ? T.lead_collect : T.lead_collect_browse, { date });
       }
-      if (m === "day") {
-        const from = ms(settings && settings.opensAt);
-        return from && from > Date.now() && dayOf(from) === dayOf(Date.now())
-          ? fmt(T.lead_day_at, { time: new Date(from).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit", timeZone: TZ,
-              // The concert's time; a visitor in another timezone also gets the zone's name.
-              ...(Intl.DateTimeFormat().resolvedOptions().timeZone !== TZ && { timeZoneName: "short" }) }) })
-          : T.lead_day;
-      }
+      if (m === "day") return T.lead_day;
       return m === "open" ? T.lead_open : m === "none" ? T.lead_none : "";
     }
     let curMode = null;
     fs.onSnapshot(fs.doc(db, "karaoke", "settings"),
-      (snap) => { settings = snap.exists() ? snap.data() : null; settingsKnown = true; fillHours(); tick(); },
+      (snap) => { settings = snap.exists() ? snap.data() : null; settingsKnown = true; tick(); },
       (e) => { console.error(e); msg(T.error, true); });
 
     function watchSignups(on) {
@@ -937,7 +925,9 @@
       closed.textContent = T.ended;
       $("k-suggest").hidden = !canAddSongs(m);
       $("k-s-lead").textContent = m === "collect" ? T.suggest_lead_collect : T.suggest_lead;
-      $("k-state").textContent = T["st_" + m + (m === "collect" && !canAddSongs(m) ? "_browse" : "")];
+      fillUntil(p === "open");
+      $("k-state").textContent = fmt(T["st_" + m + (m === "collect" && !canAddSongs(m) ? "_browse" : "")],
+        { time: new Date(ms(settings && settings.closesAt)).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" }) });
       const addOn = $("k-add-songs-on");
       if (document.activeElement !== addOn) addOn.checked = !!(settings && settings.addSongs);
       if (user) watchSignups(watch);
@@ -1159,7 +1149,7 @@
       $("k-signout-row").hidden = !google;
       $("k-tools").hidden = !isHost;
       $("k-who").textContent = google ? fmt(T.signed_in, { email: user.email }) : "";
-      fillHours(); render();
+      render();
     }
     async function act(fn) {
       try { await fn(); } catch (e) {
@@ -1187,25 +1177,42 @@
     $("k-signin-btn").addEventListener("click", () => act(() => au.signInWithPopup(auth, new au.GoogleAuthProvider())));
     $("k-signout").addEventListener("click", () => act(() => au.signOut(auth)));
 
-    const local = (t) => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    function fillHours() {
-      if (!settings || [$("k-from"), $("k-to")].includes(document.activeElement)) return;
-      if (ms(settings.opensAt)) $("k-from").value = local(ms(settings.opensAt));
-      if (ms(settings.closesAt)) $("k-to").value = local(ms(settings.closesAt));
-    }
+    // The concert day comes from the events (karaoke: true); the host opens sign-up at the
+    // party, until the time the evening ends (this computer's clock; a time already past
+    // today means tomorrow). While open, the same form changes the closing time.
     function saveHours(from, to) {
-      if (!(to > from)) { msg(T.bad_hours, true); return; }
-      act(async () => {
-        await fs.setDoc(fs.doc(db, "karaoke", "settings"), { opensAt: fs.Timestamp.fromMillis(from), closesAt: fs.Timestamp.fromMillis(to) }, { merge: true });
-        msg(T.saved);
-      });
+      act(() => fs.setDoc(fs.doc(db, "karaoke", "settings"),
+        { opensAt: fs.Timestamp.fromMillis(from), closesAt: fs.Timestamp.fromMillis(to) }, { merge: true }));
     }
-    $("k-hours").addEventListener("submit", (e) => {
+    const hhmm = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    // The time field shows when sign-up closes, or (while closed) 3 hours from now, to 5 minutes;
+    // not while the host is changing it.
+    let untilEdited = false, openArmed = false;
+    function fillUntil(open) {
+      const f = $("k-until");
+      if (!openArmed) $("k-open-now").textContent = open ? T.save : T.open_now;
+      if (untilEdited || document.activeElement === f) return;
+      f.value = hhmm(open ? ms(settings.closesAt) : Math.ceil((Date.now() + 3 * 3600000) / 300000) * 300000);
+    }
+    $("k-until").addEventListener("input", () => { untilEdited = true; });
+    $("k-open-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      saveHours(new Date($("k-from").value).getTime(), new Date($("k-to").value).getTime());
+      const b = $("k-open-now"), open = phase() === "open";
+      // Not on a concert day (to try the page out, say): only on a second press.
+      if (!open && !DAYS.includes(dayOf(Date.now())) && !openArmed) {
+        openArmed = true; b.textContent = T.open_confirm;
+        setTimeout(() => { openArmed = false; tick(); }, 5000);
+        return;
+      }
+      openArmed = false;
+      const [h, m] = $("k-until").value.split(":").map(Number), to = new Date(), now = Date.now();
+      to.setHours(h, m, 0, 0);
+      if (to <= now) to.setDate(to.getDate() + 1);
+      untilEdited = false;
+      saveHours(open ? ms(settings.opensAt) : now, to.getTime());
     });
-    $("k-open-now").addEventListener("click", () => saveHours(Date.now(), Date.now() + 4 * 3600000));
     $("k-close-now").addEventListener("click", () => {
+      untilEdited = false;
       const from = Math.min(ms(settings && settings.opensAt) || Infinity, Date.now() - 1000);
       saveHours(from, Date.now());
     });
