@@ -9,4 +9,6 @@ summary_ru: "Праздничный зимний концерт: искряща�
 tickets: https://www.zeffy.com/en-US/ticketing/magic-in-the-air-winter-concert
 facebook: https://www.facebook.com/events/1629950865188744/
 karaoke: true
+albums:
+  - url: https://photos.app.goo.gl/n6HYsdcLUmXGZL6H9
 ---
