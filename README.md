@@ -60,8 +60,19 @@ testimonials themselves are in the same Firebase project as karaoke.
 A new testimonial is not public. To review, open `/testimonials.html?host` and
 sign in with Google as one of the karaoke hosts (the `hosts` collection, see
 below). There a host can publish a testimonial, make one the main one (shown
-in large type, up to 200 characters), take it off the site, or delete it. The
-site doesn't notify anyone about new ones: check that page from time to time.
+in large type, up to 200 characters), take it off the site, or delete it.
+
+New testimonials are emailed to all the hosts within about 10 minutes by
+`apps-script/new-testimonials.gs`, which checks the database on a timer. It
+takes the addresses from the `hosts` collection, so a new host gets them too. Set it up once, as the choir's Google account:
+
+1. At https://script.google.com create a project and paste the file into it.
+2. Project Settings → tick "Show "appsscript.json" manifest file in editor", and
+   paste `apps-script/new-testimonials.json` into that file.
+3. In the editor pick the function `install`, press Run and allow the
+   permissions. It emails what is already waiting and starts the timer.
+
+If a check fails, Google emails the script's owner about it.
 
 The author's e-mail address (if given), whether the testimonial may be used
 on social media and posters, and the name of a private event ("Another
