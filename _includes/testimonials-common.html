@@ -1,0 +1,17 @@
+{%- comment -%} Script shared by the testimonials pages (inside their <script type="module">):
+  the page's text, the Firebase project (the same as for karaoke) and a testimonial's signature. {%- endcomment -%}
+  const T = {{ site.data.testimonials[page.lang] | jsonify | replace: "</", "<\/" }};
+  const C = {{ site.karaoke | jsonify | replace: "</", "<\/" }};
+  const $ = (id) => document.getElementById(id);
+  const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  const signature = (role, detail) => detail ? fmt(T.roles[role].by_detail, { detail }) : T.roles[role].by;
+  const SHORT = 90;   // a testimonial up to this long is set in large type
+  // Loads the Firebase modules asked for ("firestore", "auth", ...) and starts the app.
+  async function firebase(...names) {
+    const sdk = (n) => import("https://www.gstatic.com/firebasejs/13.4.0/firebase-" + n + ".js");
+    const [{ initializeApp }, ac, ...mods] = await Promise.all(
+      [sdk("app"), C.recaptcha_key ? sdk("app-check") : null, ...names.map(sdk)]);
+    const app = initializeApp(C.firebase);
+    if (ac) ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(C.recaptcha_key), isTokenAutoRefreshEnabled: true });
+    return [app, ...mods];
+  }

@@ -1,0 +1,210 @@
+{%- comment -%}
+  The form for sending a testimonial. It saves to Firestore as "pending"; a host publishes it
+  on testimonials.html?host. Limits here must match firebase/firestore.rules.
+{%- endcomment -%}
+{%- include lang.html -%}
+{%- assign s = site.data.testimonials[page.lang] -%}
+{%- capture list_url -%}{{ lp | append: '/testimonials.html' | relative_url }}{%- endcapture %}
+<div class="t-page">
+    <a class="back" href="{{ list_url }}"><svg class="i"><use href="#i-back"/></svg>{{ s.back }}</a>
+
+    <div id="t-ask">
+      <section class="page-hero" style="margin-top: 22px">
+        <h1>{{ s.form_h1 }}</h1>
+        <p class="lead">{{ s.form_lead }}</p>
+      </section>
+      <noscript><p class="t-note">{{ s.noscript }}</p></noscript>
+      <div class="t-share">
+        <form class="t-form" id="t-form" novalidate>
+          <fieldset>
+            <legend>{{ s.who }}</legend>
+            <div class="t-roles">
+              {%- for r in s.roles %}
+              <label class="t-check"><input type="radio" name="role" value="{{ r[0] }}" autocomplete="off"><span><b>{{ r[1].choice | default: r[1].by }}</b> <span>{{ r[1].note }}</span></span></label>
+              {%- endfor %}
+            </div>
+          </fieldset>
+          <p class="t-hint" id="t-pick" style="margin: 0">{{ s.pick }}</p>
+          <div class="t-more" id="t-more" hidden>
+            <div class="t-field">
+              <label for="t-text" id="t-text-label"></label>
+              <span class="t-hint" id="t-text-hint"></span>
+              <textarea id="t-text" rows="7" maxlength="600" aria-describedby="t-text-hint t-text-err"></textarea>
+              <div class="t-under"><span class="t-err" id="t-text-err"></span><span class="t-count" id="t-count"></span></div>
+            </div>
+            <div class="t-row">
+              <div class="t-field">
+                <label for="t-name">{{ s.name }}</label>
+                <span class="t-hint" id="t-name-hint">{{ s.name_hint }}</span>
+                <input id="t-name" type="text" autocomplete="name" maxlength="60" aria-describedby="t-name-hint t-name-err">
+                <span class="t-err" id="t-name-err"></span>
+              </div>
+              <div class="t-field" data-role="visitor">
+                <label for="t-visitor">{{ s.roles.visitor.detail }} <i>{{ s.optional }}</i></label>
+                <span class="t-hint" id="t-visitor-hint">{{ s.next_to_name }}</span>
+                <select id="t-visitor" autocomplete="off" aria-describedby="t-visitor-hint">
+                  <option value="">{{ s.no_event }}</option>
+                  {%- assign events = site.events | sort: "date" | reverse -%}
+                  {%- for e in events %}
+                  <option data-past-at="{{ e.past_at }}">{{ e.title | escape }}</option>
+                  {%- endfor %}
+                  {%- comment -%} For private events, which aren't on the site: only the hosts see which one it was. {%- endcomment %}
+                  <option value="other">{{ s.other_event }}</option>
+                </select>
+              </div>
+              <div class="t-field" data-role="member">
+                <label for="t-member">{{ s.roles.member.detail }} <i>{{ s.optional }}</i></label>
+                <span class="t-hint">{{ s.next_to_name }}</span>
+                <input id="t-member" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="t-member-err">
+                <span class="t-err" id="t-member-err"></span>
+              </div>
+              <div class="t-field" data-role="partner">
+                <label for="t-partner">{{ s.roles.partner.detail }} <i>{{ s.optional }}</i></label>
+                <span class="t-hint">{{ s.next_to_name }}</span>
+                <input id="t-partner" type="text" autocomplete="organization" maxlength="100">
+              </div>
+            </div>
+            <div class="t-field" id="t-other-field" hidden>
+              <label for="t-other">{{ s.other_which }} <i>{{ s.optional }}</i></label>
+              <span class="t-hint" id="t-other-hint">{{ s.other_hint }}</span>
+              <input id="t-other" type="text" autocomplete="off" maxlength="100" aria-describedby="t-other-hint">
+            </div>
+            <div class="t-field">
+              <label for="t-email">{{ s.email }} <i>{{ s.optional }}</i></label>
+              <span class="t-hint" id="t-email-hint">{{ s.email_hint }}</span>
+              <input id="t-email" type="email" autocomplete="email" maxlength="200" aria-describedby="t-email-hint t-email-err">
+              <span class="t-err" id="t-email-err"></span>
+            </div>
+            <div class="t-checks">
+              <label class="t-check"><input type="checkbox" id="t-ok" autocomplete="off" aria-describedby="t-ok-err"><span>{{ s.ok }}</span></label>
+              <span class="t-err" id="t-ok-err"></span>
+              <label class="t-check"><input type="checkbox" id="t-social" autocomplete="off"><span>{{ s.social }} <i>{{ s.optional }}</i></span></label>
+            </div>
+            <div>
+              <p class="t-err" id="t-send-err" role="alert" style="margin: 0 0 14px"></p>
+              <div class="t-send"><button type="submit" class="btn btn-gold" id="t-send">{{ s.send }}</button><span class="t-hint">{{ s.review }}</span></div>
+            </div>
+          </div>
+        </form>
+        <aside class="t-preview" id="t-preview" hidden>
+          <span class="label">{{ s.preview }}</span>
+          <figure class="t-quote"><blockquote id="t-p-text"></blockquote><p class="t-by"><b id="t-p-name"></b><span id="t-p-by"></span></p></figure>
+        </aside>
+      </div>
+    </div>
+
+    <section class="t-thanks" id="t-thanks" hidden>
+      <h1 tabindex="-1" id="t-thanks-h">{{ s.thanks_h1 }}</h1>
+      <p class="lead">{{ s.thanks_p }}</p>
+      <div class="t-acts">
+        <a class="btn btn-gold" href="{{ list_url }}">{{ s.read }}</a>
+        <button type="button" class="btn btn-outline" id="t-again">{{ s.again }}</button>
+      </div>
+    </section>
+</div>
+
+<script type="module">
+{% include testimonials-common.html %}
+  const form = $("t-form");
+  const year = new Date().getFullYear();
+  const role = () => form.elements.role.value;
+  const val = (id) => $(id).value.trim();
+  const other = () => role() === "visitor" && val("t-visitor") === "other";   // a private event
+  const detail = () => (other() ? "" : val("t-" + role()));
+
+  // Only the concerts that have already begun (the page may have been built before that).
+  for (const o of document.querySelectorAll("#t-visitor option[data-past-at]"))
+    if (Date.parse(o.dataset.pastAt) > Date.now()) o.remove();
+
+  // Start loading Firebase once someone begins to fill in the form.
+  let loaded = null;
+  const load = () => loaded ||= firebase("firestore", "auth").catch((e) => { loaded = null; throw e; });
+
+  function update() {
+    const r = role();
+    $("t-pick").hidden = !!r;
+    $("t-more").hidden = $("t-preview").hidden = !r;
+    if (!r) return;
+    $("t-text-label").textContent = T.roles[r].text;
+    $("t-text-hint").textContent = T.roles[r].prompt;
+    for (const f of form.querySelectorAll("[data-role]")) f.hidden = f.dataset.role !== r;
+    $("t-other-field").hidden = !other();
+    $("t-visitor-hint").textContent = other() ? T.not_shown : T.next_to_name;
+    const text = val("t-text");
+    $("t-count").textContent = $("t-text").value.length + " / 600";
+    $("t-p-text").textContent = text || T.preview_text;
+    $("t-p-text").classList.toggle("t-empty", !text);
+    $("t-p-text").parentNode.classList.toggle("t-short", !!text && text.length <= SHORT);
+    $("t-p-name").textContent = val("t-name") || T.preview_name;
+    $("t-p-by").textContent = signature(r, detail());
+  }
+  form.addEventListener("input", (e) => {
+    if (e.target.name === "role") load().catch(console.error);
+    if (e.target.getAttribute("aria-invalid")) mark(e.target.id, "");   // gone once they start fixing it
+    update();
+  });
+  update();   // the browser may have kept what was typed before a reload
+
+  function mark(id, message) {
+    $(id + "-err").textContent = message;
+    if (message) $(id).setAttribute("aria-invalid", "true"); else $(id).removeAttribute("aria-invalid");
+    return !message;
+  }
+  function valid() {
+    const y = val("t-member"), m = val("t-email");
+    const checks = [
+      ["t-text", val("t-text") ? "" : T.err_text],
+      ["t-name", val("t-name") ? "" : T.err_name],
+      ["t-member", role() !== "member" || !y || (/^\d{4}$/.test(y) && y >= 2014 && y <= year) ? "" : fmt(T.err_year, { year })],
+      ["t-email", !m || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) ? "" : T.err_email],
+      ["t-ok", $("t-ok").checked ? "" : T.err_ok]
+    ];
+    const bad = checks.filter(([id, message]) => !mark(id, message));
+    if (bad.length) $(bad[0][0]).focus();
+    return !bad.length;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const send = $("t-send");
+    if (send.disabled || !role() || !valid()) return;
+    $("t-send-err").textContent = "";
+    send.disabled = true;
+    send.textContent = T.sending;
+    try {
+      const [app, fs, au] = await load();
+      const auth = au.getAuth(app), db = fs.getFirestore(app);
+      await auth.authStateReady();
+      const user = auth.currentUser || (await au.signInAnonymously(auth)).user;
+      const ref = fs.doc(fs.collection(db, "testimonials")), now = fs.serverTimestamp();
+      const data = { role: role(), text: val("t-text"), name: val("t-name"), createdAt: now, status: "pending" };
+      if (detail()) data.detail = detail();
+      const priv = { social: $("t-social").checked };
+      if (val("t-email")) priv.email = val("t-email");
+      if (other()) priv.event = val("t-other");   // may be empty: some other performance
+      // A transaction, not a batch: without a connection it fails, and doesn't wait for one forever.
+      await fs.runTransaction(db, async (tx) => {
+        tx.set(ref, data);
+        tx.set(fs.doc(db, "testimonialsPrivate", ref.id), priv);
+        tx.set(fs.doc(db, "testimonialDevices", user.uid), { last: now, id: ref.id });
+      });
+      $("t-ask").hidden = true;
+      $("t-thanks").hidden = false;
+      scrollTo(0, 0);
+      $("t-thanks-h").focus({ preventScroll: true });
+    } catch (x) {
+      console.error(x);
+      $("t-send-err").textContent = T.err_send;
+    } finally {
+      send.disabled = false;
+      send.textContent = T.send;
+    }
+  });
+  $("t-again").addEventListener("click", () => {
+    form.reset();
+    update();
+    $("t-thanks").hidden = true;
+    $("t-ask").hidden = false;
+    form.elements.role[0].focus();
+  });
+</script>

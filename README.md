@@ -50,6 +50,27 @@ After changing a playlist on YouTube, or adding one to an event, run
 `bin/update-playlists` (needs `yt-dlp`) and commit the result. A playlist
 missing from that file is shown as just a player.
 
+## Testimonials
+
+`testimonials.html` shows what people say about the choir, and
+`share-testimonial.html` is the form for sending a testimonial (both with
+Russian twins). The texts of both pages are in `_data/testimonials.yml`; the
+testimonials themselves are in the same Firebase project as karaoke.
+
+A new testimonial is not public. To review, open `/testimonials.html?host` and
+sign in with Google as one of the karaoke hosts (the `hosts` collection, see
+below). There a host can publish a testimonial, make one the main one (shown
+in large type, up to 200 characters), take it off the site, or delete it. The
+site doesn't notify anyone about new ones: check that page from time to time.
+
+The author's e-mail address (if given), whether the testimonial may be used
+on social media and posters, and the name of a private event ("Another
+performance" in the form) are kept apart, in `testimonialsPrivate`,
+which only hosts can read. One browser can send one testimonial a minute.
+`firebase/firestore.rules` enforces all this. The form and the list start
+working when those rules are released, that is once the change is on `main`;
+a pull request preview of a rules change still talks to the old rules.
+
 ## Karaoke sign-up
 
 `karaoke.html` (and `ru/karaoke.html`) lets guests pick a song and join a
