@@ -1,0 +1,204 @@
+{%- comment -%}
+  The testimonials page. Published testimonials come from Firestore (firebase/firestore.rules);
+  people send them with share-testimonial.html. With ?host at the end of the address, the
+  hosts sign in here and publish, hide or delete them.
+{%- endcomment -%}
+{%- include lang.html -%}
+{%- assign s = site.data.testimonials[page.lang] -%}
+{%- capture form_url -%}{{ lp | append: '/share-testimonial.html' | relative_url }}{%- endcapture %}
+<div class="t-page">
+    <section class="page-hero t-with-cta">
+      <span class="eyebrow">{{ t.testimonials }}</span>
+      <h1>{{ s.h1 }}</h1>
+      <p class="lead">{{ s.lead }}</p>
+      <a class="btn btn-gold" href="{{ form_url }}">{{ s.cta }}</a>
+    </section>
+{% include about-tabs.html %}
+
+    <section class="t-host" id="t-host" aria-labelledby="t-host-h" hidden>
+      <h2 id="t-host-h">{{ s.host.title }}</h2>
+      <p class="t-err" id="t-host-err" role="alert"></p>
+      <div id="t-tools" hidden>
+        <h3>{{ s.host.new }}</h3>
+        <ul id="t-new"></ul>
+        <h3>{{ s.host.live }}</h3>
+        <ul id="t-live"></ul>
+      </div>
+      <div class="t-acts">
+        <button class="btn btn-gold" type="button" id="t-signin" hidden>{{ s.host.sign_in }}</button>
+        <button class="btn btn-outline" type="button" id="t-signout" hidden>{{ s.host.sign_out }}</button>
+      </div>
+    </section>
+
+    <p class="t-note" id="t-note" role="status">{{ s.loading }}</p>
+    <noscript><p class="t-note">{{ s.noscript }}</p></noscript>
+    <div id="t-lead"></div>
+    <div class="t-filter" id="t-filter" role="group" aria-label="{{ s.filter }}" hidden></div>
+    <section class="t-quotes" id="t-quotes" aria-label="{{ t.testimonials }}" hidden></section>
+
+    <section class="t-invite" aria-labelledby="t-invite-h">
+      <img src="{{ '/assets/about/about-playful.webp' | relative_url }}" alt="{{ s.photo_alt }}" width="1349" height="1000" loading="lazy">
+      <div class="text">
+        <span class="label">{{ s.invite_label }}</span>
+        <h2 class="big" id="t-invite-h">{{ s.invite_h }}</h2>
+        <p>{{ s.invite_p }}</p>
+        <a class="btn btn-gold" href="{{ form_url }}">{{ s.cta }}</a>
+      </div>
+    </section>
+</div>
+
+<script type="module">
+{% include testimonials-common.html %}
+  const isHostPage = /[?&]host\b/.test(location.search);
+  const LEAD_MAX = 200;   // the main testimonial is set very large
+  let filter = "all";
+
+  // All text goes in as text, never as HTML: anyone can write a testimonial.
+  function el(tag, cls, ...kids) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    e.append(...kids);
+    return e;
+  }
+  const by = (d) => el("p", "t-by", el("b", "", d.name), el("span", "", signature(d.role, d.detail)));
+  const quote = (d) => el("blockquote", "", d.text);
+  const time = (d) => (d.approvedAt ? d.approvedAt.toMillis() : Date.now());
+
+  function render(list) {
+    list = list.filter((d) => T.roles[d.role]).sort((a, b) => time(b) - time(a));
+    const lead = list.find((d) => d.featured), rest = list.filter((d) => d !== lead);
+    $("t-note").hidden = list.length > 0;
+    $("t-note").textContent = T.none;
+    $("t-lead").replaceChildren(...(lead ? [el("figure", "t-lead-quote", quote(lead), by(lead))] : []));
+    const roles = Object.keys(T.roles).filter((r) => rest.some((d) => d.role === r));
+    if (!roles.includes(filter)) filter = "all";
+    $("t-filter").hidden = roles.length < 2;
+    $("t-filter").replaceChildren(...["all", ...roles].map((r) => {
+      const b = el("button", "", r === "all" ? T.all : T.roles[r].filter);
+      b.type = "button";
+      b.dataset.role = r;
+      b.addEventListener("click", () => { filter = r; show(); });
+      return b;
+    }));
+    $("t-quotes").hidden = !rest.length;
+    $("t-quotes").replaceChildren(...rest.map((d) => {
+      const f = el("figure", "t-quote" + (d.text.length <= SHORT ? " t-short" : ""), quote(d), by(d));
+      f.dataset.role = d.role;
+      return f;
+    }));
+    show();
+  }
+  function show() {
+    for (const b of $("t-filter").children) b.setAttribute("aria-pressed", String(b.dataset.role === filter));
+    for (const f of $("t-quotes").children) f.hidden = filter !== "all" && f.dataset.role !== filter;
+  }
+  function failed(e) { console.error(e); $("t-note").hidden = false; $("t-note").textContent = T.load_error; }
+
+  if (isHostPage) host().catch(failed);
+  else guest().catch(failed);
+
+  async function guest() {
+    const [app, fs] = await firebase("firestore-lite");
+    const q = fs.query(fs.collection(fs.getFirestore(app), "testimonials"), fs.where("status", "==", "approved"));
+    render((await fs.getDocs(q)).docs.map((d) => d.data()));
+  }
+
+  // ---- the hosts: review, publish, hide, delete ----
+  async function host() {
+    const H = T.host;
+    $("t-host").hidden = false;
+    const [app, fs, au] = await firebase("firestore", "auth");
+    const db = fs.getFirestore(app), auth = au.getAuth(app);
+    const all = fs.collection(db, "testimonials");
+    let docs = null, priv = null, stop = [], sure = null;   // null: not loaded yet
+    const err = (m) => { $("t-host-err").textContent = m || ""; };
+    async function act(fn) {
+      err();
+      try { await fn(); } catch (e) {
+        if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+        console.error(e); err(H.error);
+      }
+    }
+    // The public part of the page shows what visitors see, updated as the hosts work.
+    stop.push(fs.onSnapshot(fs.query(all, fs.where("status", "==", "approved")),
+      (s) => render(s.docs.map((d) => d.data())), failed));
+
+    $("t-signin").addEventListener("click", () => act(() => au.signInWithPopup(auth, new au.GoogleAuthProvider())));
+    $("t-signout").addEventListener("click", () => act(() => au.signOut(auth)));
+    let hostStops = [];
+    au.onAuthStateChanged(auth, (u) => {
+      hostStops.forEach((f) => f()); hostStops = [];
+      docs = priv = null; err();
+      const google = !!u && !u.isAnonymous;
+      $("t-tools").hidden = true;
+      $("t-signin").hidden = google;
+      $("t-signout").hidden = !google;
+      if (!google) return;
+      const denied = (e) => {
+        docs = priv = null;
+        $("t-tools").hidden = true;
+        if (e.code === "permission-denied") err(fmt(H.not_host, { email: u.email }));
+        else { console.error(e); err(H.error); }
+      };
+      // Only hosts may read everything.
+      hostStops.push(fs.onSnapshot(all, (s) => { docs = s.docs; list(); }, denied));
+      hostStops.push(fs.onSnapshot(fs.collection(db, "testimonialsPrivate"),
+        (s) => { priv = new Map(s.docs.map((d) => [d.id, d.data()])); list(); }, denied));
+    });
+
+    function list() {
+      // Without the private part a host would see "no email" and "website only" for everyone.
+      if (!docs || !priv) return;
+      $("t-tools").hidden = false;
+      const at = (d) => (d.data().createdAt ? d.data().createdAt.toMillis() : Date.now());
+      const sorted = [...docs].sort((a, b) => at(b) - at(a));
+      const fill = (id, items, none) =>
+        $(id).replaceChildren(...(items.length ? items.map(item) : [el("li", "t-hint", none)]));
+      fill("t-new", sorted.filter((d) => d.data().status !== "approved"), H.new_none);
+      fill("t-live", sorted.filter((d) => d.data().status === "approved"), H.live_none);
+    }
+    function item(doc) {
+      const d = doc.data(), p = priv.get(doc.id) || {}, live = d.status === "approved";
+      const button = (cls, text, fn) => {
+        const b = el("button", "btn " + cls, text);
+        b.type = "button";
+        b.addEventListener("click", fn);
+        return b;
+      };
+      const row = el("div", "t-acts");
+      if (!live) {
+        row.append(button("btn-gold", H.publish, () => act(() =>
+          fs.updateDoc(doc.ref, { status: "approved", approvedAt: fs.serverTimestamp() }))));
+      } else {
+        if (d.featured) row.append(button("btn-outline", H.unfeature, () => act(() => fs.updateDoc(doc.ref, { featured: false }))));
+        else if (d.text.length <= LEAD_MAX) row.append(button("btn-outline", H.feature, () => act(() => feature(doc))));
+        row.append(button("btn-outline", H.hide, () => act(() => fs.updateDoc(doc.ref, { status: "pending", featured: false }))));
+      }
+      row.append(button("btn-outline", sure === doc.id ? H.delete_sure : H.delete, () => {
+        if (sure !== doc.id) { sure = doc.id; list(); return; }
+        sure = null;
+        act(() => {
+          const b = fs.writeBatch(db);
+          b.delete(doc.ref);
+          b.delete(fs.doc(db, "testimonialsPrivate", doc.id));
+          return b.commit();
+        });
+      }));
+      const when = new Date(d.createdAt ? d.createdAt.toMillis() : Date.now())
+        .toLocaleDateString({{ page.lang | jsonify }}, { dateStyle: "long" });
+      const li = el("li", "", el("p", "words", d.text), by(d),
+        ...("event" in p ? [el("p", "t-hint", T.other_event + (p.event ? ": " + p.event : ""))] : []),
+        el("p", "t-hint", [when, p.email || H.no_email, p.social ? H.social_yes : H.social_no].join(" · ")));
+      if (live && !d.featured && d.text.length > LEAD_MAX) li.append(el("p", "t-hint", fmt(H.feature_long, { max: LEAD_MAX })));
+      li.append(row);
+      return li;
+    }
+    // One main testimonial at a time.
+    function feature(doc) {
+      const b = fs.writeBatch(db);
+      docs.filter((d) => d.data().featured && d.id !== doc.id).forEach((d) => b.update(d.ref, { featured: false }));
+      b.update(doc.ref, { featured: true });
+      return b.commit();
+    }
+  }
+</script>

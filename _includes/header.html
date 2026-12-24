@@ -22,6 +22,7 @@
         <nav class="panel" aria-label="Main">
           <a href="{{ home_url }}"{% if include.current == "home" %} aria-current="page"{% endif %}>{{ t.home }}</a>
           <a href="{{ about_url }}"{% if include.current == "about" and include.sub == nil %} aria-current="page"{% endif %}>{{ t.about }}</a>
+          <a href="{{ lp | append: '/testimonials.html' | relative_url }}"{% if include.sub == "testimonials" %} aria-current="page"{% endif %} style="padding-left: 22px; font-size: 16px; font-weight: 500">{{ t.testimonials }}</a>
           <a href="{{ lp | append: '/board.html' | relative_url }}"{% if include.sub == "board" %} aria-current="page"{% endif %} style="padding-left: 22px; font-size: 16px; font-weight: 500">{{ t.board }}</a>
           <a href="{{ lp | append: '/transparency.html' | relative_url }}"{% if include.sub == "transparency" %} aria-current="page"{% endif %} style="padding-left: 22px; font-size: 16px; font-weight: 500">{{ t.transparency }}</a>
           <a href="{{ events_url }}"{% if include.current == "events" %} aria-current="page"{% endif %}>{{ t.events }}</a>

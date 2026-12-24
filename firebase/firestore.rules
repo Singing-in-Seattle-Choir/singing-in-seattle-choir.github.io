@@ -1,4 +1,5 @@
-// Firestore security rules for the karaoke sign-up page (karaoke.html).
+// Firestore security rules for the karaoke sign-up page (karaoke.html) and the
+// testimonials (testimonials.html, share-testimonial.html).
 // Firebase project: singing-in-seattle-karaoke (owned by the choir's Google account).
 // Paste into Firebase console → Firestore Database → Rules → Publish.
 //
@@ -10,8 +11,14 @@
 //                    the evening. uid: the guest who signed up (none if
 //                    the host added the singer by hand).
 // devices/{uid}      { last, song }             time and song id of this phone's last sign-up
+// testimonials/{id}         { role, text, name, detail?, createdAt, status: "pending" | "approved",
+//                             approvedAt?, featured? }   approved ones are public; a host approves
+// testimonialsPrivate/{id}  { social, email?, event? }  for the hosts only: may it be used on
+//                             social media, how to reach the author, and which private event
+//                             they were at ("" if they didn't say)
+// testimonialDevices/{uid}  { last, id }        time and id of this browser's last testimonial
 // hosts/{email}      {}                         Google accounts that may manage the
-//                                               queue; added by hand in the console,
+//                                               queue and the testimonials; added by hand in the console,
 //                                               nobody can read or write them here.
 //
 // Guests are signed in anonymously (one uid per browser); hosts sign in with Google.
@@ -20,7 +27,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Google accounts that may manage the queue and the sign-up hours:
+    // Google accounts that may manage the queue, the sign-up hours and the testimonials:
     // the ids of the documents in the hosts collection.
     function isHost() {
       return request.auth != null
@@ -91,6 +98,61 @@ service cloud.firestore {
           && request.resource.data.last == request.time
           && request.resource.data.song is string
           && request.resource.data.song.size() == 64;
+      }
+    }
+
+    // ---- testimonials ----
+
+    // What a guest may send; a host has yet to approve it. No time here, so that
+    // rules.py can test it on its own.
+    function isTestimonial(d) {
+      return d.keys().hasOnly(['role', 'text', 'name', 'detail', 'createdAt', 'status'])
+        && d.role in ['visitor', 'member', 'partner']
+        && isText(d.text, 600)
+        && isText(d.name, 60)
+        && (!('detail' in d) || isText(d.detail, 100))
+        && d.status == 'pending';
+    }
+    function isTestimonialPrivate(d) {
+      return d.keys().hasOnly(['social', 'email', 'event'])
+        && d.social is bool
+        && (!('email' in d) || isText(d.email, 200))
+        && (!('event' in d) || (d.event is string && d.event.size() <= 100));
+    }
+
+    match /testimonials/{id} {
+      allow read: if isHost() || resource.data.status == 'approved';
+      // In the same write the guest stamps testimonialDevices/{uid} (allowed once a
+      // minute) with this testimonial's id, so one write can't carry two.
+      allow create: if request.auth != null
+        && isTestimonial(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/testimonialDevices/$(request.auth.uid)).data.last == request.time
+        && getAfter(/databases/$(database)/documents/testimonialDevices/$(request.auth.uid)).data.id == id;
+      allow update, delete: if isHost();
+    }
+
+    match /testimonialsPrivate/{id} {
+      allow read, delete: if isHost();
+      // Only together with its testimonial.
+      allow create: if request.auth != null
+        && isTestimonialPrivate(request.resource.data)
+        && getAfter(/databases/$(database)/documents/testimonials/$(id)).data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/testimonialDevices/$(request.auth.uid)).data.id == id;
+    }
+
+    match /testimonialDevices/{uid} {
+      allow read, delete: if isHost();
+      allow create: if isOwnTestimonialStamp(uid);
+      allow update: if isOwnTestimonialStamp(uid)
+        && request.time > resource.data.last + duration.value(1, 'm');
+
+      function isOwnTestimonialStamp(uid) {
+        return request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['last', 'id'])
+          && request.resource.data.last == request.time
+          && request.resource.data.id is string
+          && request.resource.data.id.size() <= 40;
       }
     }
   }

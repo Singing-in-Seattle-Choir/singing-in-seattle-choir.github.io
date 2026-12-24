@@ -1,0 +1,191 @@
+# Text of the testimonials pages (testimonials.html, share-testimonial.html), in each language.
+# The scripts on those pages get the same text as JSON. {…} is filled in by the script.
+en:
+  h1: "What people say <em>about the choir</em>"
+  lead: Impressions from our audiences, stories from our members, and words from our partners.
+  cta: Share your testimonial
+  filter: Whose testimonials to show
+  all: All
+  loading: Loading…
+  none: There are no testimonials here yet. Yours can be the first.
+  load_error: We couldn’t load the testimonials. Please refresh the page or try again later.
+  noscript: This page needs JavaScript.
+  photo_alt: Choir members in concert dress reaching their hands out to the viewer
+  invite_label: Your testimonial
+  invite_h: "Now it’s <em>your turn</em>"
+  invite_p: Came to a concert, sing with us, or invited us to perform? Tell us about it in two or three sentences.
+  # the form
+  back: All testimonials
+  form_h1: "Tell us <em>about the choir</em>"
+  form_lead: Two or three sentences are plenty, in English, Russian or any other language.
+  who: What describes you best?
+  pick: Choose one and the questions will appear.
+  roles:
+    visitor:
+      filter: Audience
+      by: Audience member
+      by_detail: "Audience member · {detail}"
+      note: (I’ve been to a choir concert)
+      text: Your impressions
+      prompt: Which song stayed with you? How did you feel after the concert?
+      detail: Which concert?
+    member:
+      filter: Choir members
+      by: Choir member
+      by_detail: "Choir member since {detail}"
+      note: (I sing in the choir)
+      text: Your story
+      prompt: How did you find the choir? What do Monday rehearsals mean to you?
+      detail: Singing since what year?
+    partner:
+      filter: Partners
+      by: Partner
+      by_detail: "Partner · {detail}"
+      note: (I invited the choir to perform)
+      text: How the performance went
+      prompt: Where did we perform for you? How did the audience respond?
+      detail: Organization
+  optional: optional
+  next_to_name: Shown next to your name
+  not_shown: Won’t appear on the site
+  no_event: Don’t mention one
+  other_event: Another performance
+  other_which: Which performance?
+  other_hint: Only the people who review testimonials will see this. It won’t appear on the site.
+  name: How should we sign it?
+  name_hint: First name only is fine
+  email: Email
+  email_hint: Only so we can reach you with a question. It won’t appear on the site.
+  ok: You may publish my testimonial and signature on the choir’s website
+  social: You may also use it on the choir’s social media and posters
+  send: Send testimonial
+  sending: Sending…
+  review: We read every testimonial before publishing it.
+  preview: How it will look
+  preview_text: Your words will appear here.
+  preview_name: Your name
+  err_text: Please write at least one sentence.
+  err_name: Please add the name to sign it with.
+  err_year: "Please enter a year from 2014 to {year}, or leave this empty."
+  err_email: This email address doesn’t look right.
+  err_ok: We can’t publish your testimonial without this permission.
+  err_send: Your testimonial wasn’t sent. Please wait a minute and try again, or email it to singinginseattlechoir@gmail.com.
+  thanks_h1: "Thank you <em>for your words!</em>"
+  thanks_p: We have your testimonial. It will appear on the site once we’ve read it.
+  read: Read other testimonials
+  again: Write another one
+  # for the hosts (?host)
+  host:
+    title: Review testimonials
+    sign_in: Sign in with Google
+    sign_out: Sign out
+    not_host: "{email} can’t review testimonials. Sign in with another account."
+    new: Waiting for review
+    new_none: Nothing is waiting.
+    live: On the site
+    live_none: Nothing is published yet.
+    no_email: no email given
+    social_yes: OK for social media and posters
+    social_no: Website only, not for social media or posters
+    publish: Publish
+    feature: Make it the main one
+    unfeature: No longer the main one
+    feature_long: Too long to be the main one (over {max} characters).
+    hide: Take off the site
+    delete: Delete
+    delete_sure: Delete for good? Press again
+    error: That didn’t work. Check your connection and try again.
+
+ru:
+  h1: "Что говорят <em>о хоре</em>"
+  lead: Впечатления слушателей, истории участников и слова организаторов.
+  cta: Оставить отзыв
+  filter: Чьи отзывы показать
+  all: Все
+  loading: Загружаем…
+  none: Здесь пока нет отзывов. Ваш может стать первым.
+  load_error: Не удалось загрузить отзывы. Обновите страницу или зайдите позже.
+  noscript: Для этой страницы нужен JavaScript.
+  photo_alt: Участники хора в концертных костюмах протягивают руки к зрителю
+  invite_label: Ваш отзыв
+  invite_h: "А теперь <em>слово вам</em>"
+  invite_p: Были на концерте, поёте с нами или приглашали нас выступить? Расскажите об этом в двух-трёх фразах.
+  back: Все отзывы
+  form_h1: "Расскажите <em>о хоре</em>"
+  form_lead: Достаточно двух-трёх фраз, по-русски, по-английски или на любом другом языке.
+  who: Как вас лучше описать?
+  pick: Выберите вариант, и появятся вопросы.
+  roles:
+    visitor:
+      filter: Слушатели
+      by: Слушатель
+      by_detail: "Слушатель · {detail}"
+      note: (бываю на концертах хора)
+      text: Ваши впечатления
+      prompt: Какая песня запомнилась? С каким настроением вы ушли с концерта?
+      detail: Какой концерт?
+    member:
+      filter: Участники
+      by: Участник хора
+      by_detail: "Участник хора с {detail} года"
+      note: (пою в хоре)
+      text: Ваша история
+      prompt: Как вы попали в хор? Что для вас репетиции по понедельникам?
+      detail: С какого года поёте?
+    partner:
+      filter: Организаторы
+      by: Организатор выступления
+      by_detail: "Организатор выступления · {detail}"
+      note: (приглашаем хор к себе)
+      text: Как прошло выступление
+      prompt: Где мы у вас выступали? Как приняла нас публика?
+      detail: Организация
+  optional: необязательно
+  next_to_name: Появится рядом с именем
+  not_shown: На сайте не появится
+  no_event: Не указывать
+  other_event: Другое выступление
+  other_which: Какое выступление?
+  other_hint: Это увидят только те, кто проверяет отзывы. На сайте этого не будет.
+  name: Как вас подписать?
+  name_hint: Можно только имя
+  email: Эл. почта
+  email_hint: Только чтобы связаться с вами, если будет вопрос. На сайте её не будет.
+  ok: Можно опубликовать мой отзыв и подпись на сайте хора
+  social: Можно использовать его в соцсетях и афишах хора
+  send: Отправить отзыв
+  sending: Отправляем…
+  review: Мы читаем каждый отзыв перед публикацией.
+  preview: Так он будет выглядеть
+  preview_text: Здесь появится ваш текст.
+  preview_name: Ваше имя
+  err_text: Напишите хотя бы одну фразу.
+  err_name: Укажите имя, которое поставить под отзывом.
+  err_year: "Укажите год от 2014 до {year} или оставьте поле пустым."
+  err_email: Проверьте адрес почты, в нём ошибка.
+  err_ok: Без этого согласия мы не сможем опубликовать отзыв.
+  err_send: Отзыв не отправился. Подождите минуту и попробуйте ещё раз или пришлите его на singinginseattlechoir@gmail.com.
+  thanks_h1: "Спасибо <em>за ваши слова!</em>"
+  thanks_p: Мы получили ваш отзыв. Он появится на сайте после того, как мы его прочитаем.
+  read: Читать другие отзывы
+  again: Написать ещё один
+  host:
+    title: Проверка отзывов
+    sign_in: Войти через Google
+    sign_out: Выйти
+    not_host: "У {email} нет прав проверять отзывы. Войдите с другим аккаунтом."
+    new: Ждут проверки
+    new_none: Новых отзывов нет.
+    live: На сайте
+    live_none: Пока ничего не опубликовано.
+    no_email: почта не указана
+    social_yes: Можно в соцсети и на афиши
+    social_no: Только на сайт, не для соцсетей и афиш
+    publish: Опубликовать
+    feature: Сделать главным
+    unfeature: Убрать из главных
+    feature_long: "Слишком длинный для главного (больше {max} знаков)."
+    hide: Убрать с сайта
+    delete: Удалить
+    delete_sure: Удалить насовсем? Нажмите ещё раз
+    error: Не получилось. Проверьте интернет и попробуйте ещё раз.

@@ -4,6 +4,7 @@
   --gold: #D2B062; --gold-hi: #EBD49A;
   --fill: #D2B062; --fill-hi: #EBD49A; --on-fill: #0B1833;
   --paper: #F4F1EA; --on-paper: #0B1833; --paper-accent: #8A5A00;
+  --err: #FFB4A6;
   color-scheme: dark;
   /* DM Serif Display has no Cyrillic; Russian letters fall through to
      Source Serif 4, the design it was drawn from, loaded only as its bold
@@ -17,7 +18,7 @@
     --text: #0B1833; --muted: #3F4A66; --foot: #5B6580;
     --gold: #8C6517; --gold-hi: #6B4C0E;
     --fill: #D2B062; --fill-hi: #C29E4C; --on-fill: #0B1833;
-    --paper: #142650; --on-paper: #F4F1EA; --paper-accent: #D2B062;
+    --paper: #142650; --on-paper: #F4F1EA; --paper-accent: #D2B062; --err: #A3271B;
     color-scheme: light;
   }
 }
@@ -26,7 +27,7 @@
   --text: #0B1833; --muted: #3F4A66; --foot: #5B6580;
   --gold: #8C6517; --gold-hi: #6B4C0E;
   --fill: #D2B062; --fill-hi: #C29E4C; --on-fill: #0B1833;
-  --paper: #142650; --on-paper: #F4F1EA; --paper-accent: #D2B062;
+  --paper: #142650; --on-paper: #F4F1EA; --paper-accent: #D2B062; --err: #A3271B;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -424,3 +425,107 @@ nav.main .switches { margin-left: -16px; }
 .mobile-actions .lang-switch { display: none; }
 .menu .panel a.lang { color: var(--gold); font-weight: 500; font-size: 16px; }
 
+/* ---------- testimonials (testimonials.html, share-testimonial.html) ---------- */
+.t-page button { font-family: inherit; }
+.t-page button.btn { border: 0; cursor: pointer; line-height: 1.5; }
+.t-page button.btn-outline { border: 1.5px solid var(--text); background: transparent; }
+.t-page button:disabled { opacity: .5; cursor: default; }
+.t-page :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.t-quote, .t-invite, .t-form, .t-filter button { text-shadow: none; }
+:where(.t-page) :where(figure, blockquote) { margin: 0; }
+#t-lead:empty { height: 48px; }   /* no main testimonial: keep the gap above the filter */
+.t-by { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; color: var(--muted); }
+.t-by b { font-weight: 600; font-size: 16px; color: var(--text); }
+.t-lead-quote { position: relative; margin: 64px 0; max-width: 1040px; display: flex; flex-direction: column; gap: 24px; }
+.t-lead-quote blockquote { font-family: var(--serif); font-size: 46px; line-height: 1.18; text-wrap: balance; overflow-wrap: anywhere; white-space: pre-line; }
+.t-with-cta { max-width: none; padding-right: 260px; }
+.t-with-cta .btn { position: absolute; right: 0; bottom: 0; }
+.t-filter { position: relative; display: flex; flex-wrap: wrap; gap: 8px 28px; border-bottom: 1px solid var(--divider); }
+.t-filter button { min-height: 44px; padding: 8px 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: 16px; font-weight: 500; cursor: pointer; }
+.t-filter button:hover { color: var(--text); }
+.t-filter button[aria-pressed="true"] { color: var(--gold); border-bottom-color: var(--gold); }
+.t-quotes { position: relative; margin-top: 28px; columns: 3; column-gap: 24px; }
+.t-quote { break-inside: avoid; margin-bottom: 24px; background: var(--card); border-radius: 10px; padding: 28px 30px; display: flex; flex-direction: column; gap: 16px; }
+.t-quote blockquote { font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+.t-quote.t-short blockquote { font-family: var(--serif); font-size: 28px; line-height: 1.22; }
+.t-quote blockquote.t-empty { color: var(--muted); }
+.t-invite { position: relative; margin-top: 40px; background: var(--card); border-radius: 10px; overflow: hidden; display: grid; grid-template-columns: 7fr 6fr; align-items: stretch; }
+.t-invite img { width: 100%; height: 100%; min-height: 400px; object-fit: cover; object-position: center 40%; }
+.t-invite .text { padding: 44px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; }
+.t-invite p { margin: 0 0 8px; font-size: 18px; color: var(--muted); }
+
+.t-share { position: relative; margin-top: 40px; display: grid; grid-template-columns: 7fr 4fr; gap: 48px; align-items: start; }
+.t-form { background: var(--card); border-radius: 10px; padding: 36px 40px 40px; display: flex; flex-direction: column; gap: 30px; }
+.t-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.t-form legend, .t-field label { padding: 0; font-size: 17px; font-weight: 600; color: var(--text); }
+.t-form i { font-style: normal; font-weight: 400; font-size: 14px; color: var(--muted); margin-left: 4px; }
+.t-hint { font-size: 15px; color: var(--muted); }
+.t-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.t-field input, .t-field select, .t-field textarea { width: 100%; min-height: 48px; margin-top: 4px; padding: 11px 14px; border: 1px solid var(--foot); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 17px; }
+.t-field textarea { resize: vertical; line-height: 1.55; }
+.t-form [aria-invalid="true"] { border-color: var(--err); box-shadow: 0 0 0 1px var(--err); }
+.t-err { font-size: 15px; font-weight: 500; color: var(--err); }
+.t-err:empty { display: none; }
+.t-under { display: flex; justify-content: space-between; gap: 16px; }
+.t-count { margin-left: auto; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.t-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.t-checks { display: flex; flex-direction: column; gap: 6px; }
+.t-check { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; font-size: 16px; cursor: pointer; }
+.t-check input { flex-shrink: 0; width: 24px; height: 24px; margin: 0; accent-color: var(--fill); }
+.t-send { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
+.t-preview { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 14px; }
+.t-preview .t-quote { margin: 0; border: 1px solid var(--border); }
+.t-thanks { position: relative; margin: 72px 0 120px; max-width: 760px; display: flex; flex-direction: column; gap: 20px; }
+.t-thanks h1 { font-size: 60px; line-height: 1.04; }
+.t-thanks .lead { font-size: 19px; }
+.t-acts { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+@media (max-width: 1000px) {
+  .t-quotes { columns: 2; }
+  .t-invite, .t-share { grid-template-columns: minmax(0, 1fr); }
+  .t-invite img { min-height: 0; height: 320px; }
+  .t-preview { position: static; }
+}
+@media (max-width: 760px) {
+  .t-with-cta { padding-right: 0; }
+  .t-with-cta .btn { position: static; margin-top: 4px; }
+  .t-quotes { columns: 1; margin-top: 20px; }
+  .t-quote { padding: 22px; margin-bottom: 16px; }
+  .t-quote.t-short blockquote { font-size: 25px; }
+  .t-lead-quote { margin: 40px 0; gap: 18px; }
+  .t-lead-quote blockquote { font-size: 30px; }
+  .t-filter { gap: 4px 20px; }
+  .t-filter button { font-size: 15px; }
+  .t-invite { margin-top: 24px; }
+  .t-invite img { height: 230px; }
+  .t-invite .text { padding: 24px 22px 28px; }
+  .t-invite .btn { width: 100%; }
+  .t-share { margin-top: 28px; gap: 28px; }
+  .t-form { padding: 24px 20px 26px; gap: 26px; margin: 0 -8px; }
+  .t-row { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .t-send .btn { width: 100%; }
+  .t-thanks { margin: 44px 0 64px; }
+  .t-thanks h1 { font-size: 40px; }
+  .t-acts .btn { width: 100%; }
+}
+
+.t-roles { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.t-roles b { font-weight: 600; }
+.t-roles span span { color: var(--muted); }
+.t-more { display: flex; flex-direction: column; gap: 30px; }
+.t-note { position: relative; margin: 48px 0 0; font-size: 18px; color: var(--muted); }
+
+/* for the hosts: testimonials.html?host */
+.t-host { position: relative; margin-top: 40px; background: var(--card); border: 1px solid var(--gold); border-radius: 10px; padding: 28px 30px; display: flex; flex-direction: column; gap: 18px; text-shadow: none; }
+.t-host h2, .t-host h3 { margin: 0; font-family: var(--serif); font-weight: 400; line-height: 1.15; }
+.t-host h2 { font-size: 30px; }
+.t-host h3 { font-size: 23px; margin-top: 10px; }
+.t-host p { margin: 0; }
+.t-host ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.t-host li { border-top: 1px solid var(--divider); padding: 18px 0; display: flex; flex-direction: column; gap: 10px; }
+.t-host .words { font-size: 17px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.t-host .t-acts { margin-top: 4px; gap: 10px; }
+.t-host .t-acts .btn { font-size: 15px; padding: 10px 20px; }
+@media (max-width: 760px) {
+  .t-host { padding: 22px 20px; }
+  .t-more { gap: 26px; }
+}
